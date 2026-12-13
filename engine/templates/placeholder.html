@@ -16,8 +16,8 @@
       position: absolute;
       left: -80px;
       top: -40px;
-      width: 2080px;
-      height: 520px;
+      width: {{ width + 160 }}px;
+      height: {{ 700 if is_vertical else 520 }}px;
       background: linear-gradient(180deg, #efe6d3 0%, #cfc4ae 100%);
       clip-path: polygon(0 0, 100% 0, 100% 78%, 72% 88%, 35% 74%, 0 86%);
       box-shadow: 0 12px 30px rgba(24, 18, 12, 0.25);
@@ -26,18 +26,18 @@
       position: absolute;
       left: -80px;
       bottom: -40px;
-      width: 2080px;
-      height: 400px;
+      width: {{ width + 160 }}px;
+      height: {{ 560 if is_vertical else 400 }}px;
       background: linear-gradient(180deg, #7e8457 0%, #5a603e 100%);
       clip-path: polygon(0 38%, 28% 18%, 56% 32%, 82% 14%, 100% 26%, 100% 100%, 0 100%);
       box-shadow: 0 -10px 26px rgba(20, 16, 12, 0.35);
     }
     .blueprint-frame {
       position: absolute;
-      left: 340px;
-      top: 210px;
-      width: 1240px;
-      height: 620px;
+      left: {{ 72 if is_vertical else 340 }}px;
+      top: {{ 520 if is_vertical else 210 }}px;
+      width: {{ width - 144 if is_vertical else 1240 }}px;
+      height: {{ 780 if is_vertical else 620 }}px;
       background: rgba(239, 230, 211, 0.94);
       border: 4px dashed #9e4a36;
       box-shadow: 0 24px 56px rgba(20, 16, 12, 0.48);
@@ -45,7 +45,7 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 56px 84px;
+      padding: {{ '44px 48px' if is_vertical else '56px 84px' }};
       text-align: center;
     }
     .ph-tag {

@@ -143,6 +143,7 @@ def plan_shot_beats(
     focus_points: list[dict[str, Any]] | None,
     has_cutout: bool,
     config: dict[str, Any],
+    video_format: str = "landscape",
 ) -> list[dict[str, Any]]:
     """Split a shot into 3-4s pause-aligned beats with non-repeating camera moves."""
     beats_cfg = config.get("beats") or {}
@@ -151,8 +152,13 @@ def plan_shot_beats(
     beat_max = float(beats_cfg.get("beat_max", 4.0))
     beat_blend = float(beats_cfg.get("beat_blend", 0.2)) if (config.get("transitions") or {}).get("enabled", True) else 0.0
 
-    width = int(config["video"]["width"])
-    height = int(config["video"]["height"])
+    if video_format == "vertical":
+        v_cfg = config.get("vertical") or {}
+        width = int(v_cfg.get("width", 1080))
+        height = int(v_cfg.get("height", 1920))
+    else:
+        width = int(config["video"]["width"])
+        height = int(config["video"]["height"])
     tmpl = str(shot.get("template", "zoom_in"))
     dur = round(shot_end - shot_start, 2)
     pts = focus_points if focus_points else FALLBACK_FOCUS_POINTS

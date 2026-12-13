@@ -19,6 +19,8 @@ from engine.focus_cmd import run_focus
 from engine.images_cmd import run_images
 from engine.init_cmd import run_init
 from engine.render_cmd import run_draft, run_render, run_shorts
+from engine.storyboard_cmd import run_storyboard
+from engine.trailer_cmd import run_trailer
 from engine.voice_cmd import run_voice
 
 
@@ -42,12 +44,24 @@ def main(argv: list[str] | None = None) -> int:
             "draft",
             "render",
             "shorts",
+            "storyboard",
+            "trailer",
             "all",
         ],
         help="Pipeline step to run.",
     )
     parser.add_argument("--film", default=None, help="Film slug under videos/<slug>/ (required except for doctor/demo)")
     parser.add_argument("--chapter", default=None, help="Optional single chapter id (e.g. ch01)")
+    parser.add_argument(
+        "--format",
+        dest="video_format",
+        choices=["landscape", "vertical"],
+        default="landscape",
+        help="Output aspect ratio for build/draft/render (landscape 1920x1080 or vertical 1080x1920)",
+    )
+    parser.add_argument("--seconds", type=int, default=None, help="Target trailer length in seconds (default 40)")
+    parser.add_argument("--output", default=None, help="Optional output path for trailer MP4")
+    parser.add_argument("--gif-output", default=None, help="Optional output path for trailer GIF")
     parser.add_argument("--redo", default=None, help="Redo a specific shot id (images/focus) or force redo")
     parser.add_argument("--batch", action="store_true", help="Use Gemini Batch API for lower image cost")
     parser.add_argument("--yes", "-y", action="store_true", help="Skip interactive confirmation prompt")
@@ -87,13 +101,23 @@ def main(argv: list[str] | None = None) -> int:
     if step == "cutout":
         return run_cutout(slug, config, chapter_filter=args.chapter, redo=bool(args.redo))
     if step == "build":
-        return run_build(slug, config, chapter_filter=args.chapter)
+        return run_build(slug, config, chapter_filter=args.chapter, video_format=args.video_format)
     if step == "draft":
-        return run_draft(slug, config, chapter_filter=args.chapter)
+        return run_draft(slug, config, chapter_filter=args.chapter, video_format=args.video_format)
     if step == "render":
-        return run_render(slug, config, chapter_filter=args.chapter)
+        return run_render(slug, config, chapter_filter=args.chapter, video_format=args.video_format)
     if step == "shorts":
         return run_shorts(slug, config)
+    if step == "storyboard":
+        return run_storyboard(slug, config, chapter_filter=args.chapter)
+    if step == "trailer":
+        return run_trailer(
+            slug,
+            config,
+            seconds=args.seconds,
+            output_mp4=args.output,
+            output_gif=args.gif_output,
+        )
     if step == "all":
         for fn in (
             lambda: run_check(slug, config, chapter_filter=args.chapter),
@@ -101,8 +125,8 @@ def main(argv: list[str] | None = None) -> int:
             lambda: run_focus(slug, config, chapter_filter=args.chapter),
             lambda: run_voice(slug, config, chapter_filter=args.chapter),
             lambda: run_cutout(slug, config, chapter_filter=args.chapter),
-            lambda: run_build(slug, config, chapter_filter=args.chapter),
-            lambda: run_render(slug, config, chapter_filter=args.chapter),
+            lambda: run_build(slug, config, chapter_filter=args.chapter, video_format=args.video_format),
+            lambda: run_render(slug, config, chapter_filter=args.chapter, video_format=args.video_format),
         ):
             rc = fn()
             if rc != 0:

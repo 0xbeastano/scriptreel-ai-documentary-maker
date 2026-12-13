@@ -3,8 +3,8 @@
     .amb-mist {
       position: absolute;
       left: -180px;
-      top: 430px;
-      width: 2280px;
+      top: {{ 720 if is_vertical else 430 }}px;
+      width: {{ width + 360 }}px;
       height: 240px;
       background: radial-gradient(ellipse at center, rgba(247, 238, 215, 0.20) 0%, rgba(247, 238, 215, 0) 70%);
       pointer-events: none;
@@ -13,7 +13,7 @@
       position: absolute;
       left: -240px;
       bottom: 80px;
-      width: 2400px;
+      width: {{ width + 480 }}px;
       height: 280px;
       background: linear-gradient(105deg, rgba(247, 238, 215, 0) 20%, rgba(247, 238, 215, 0.16) 45%, rgba(94, 136, 139, 0.14) 55%, rgba(247, 238, 215, 0) 80%);
       pointer-events: none;
@@ -77,8 +77,9 @@
     }
     .teaser-pill {
       position: absolute;
-      top: 108px;
-      left: 192px;
+      top: {{ 120 if is_vertical else 108 }}px;
+      left: {{ 72 if is_vertical else 192 }}px;
+      max-width: {{ width - 144 if is_vertical else 960 }}px;
       padding: 14px 26px;
       background: rgba(62, 50, 40, 0.92);
       border-left: 5px solid #9e4a36;
@@ -111,9 +112,15 @@
       {% elif ambient_layer == 'flicker' %}
       <div id="{{ cid }}-amb-flicker" class="amb-flicker"></div>
       {% elif ambient_layer == 'dust' %}
+      {% if is_vertical %}
+      {% for m in [(160,1260), (340,980), (560,1180), (740,1040), (880,1320), (960,920)] %}
+      <div id="{{ cid }}-mote-{{ loop.index0 }}" class="amb-dust-mote" style="left: {{ m[0] }}px; top: {{ m[1] }}px;"></div>
+      {% endfor %}
+      {% else %}
       {% for m in [(280,760), (540,620), (860,720), (1180,680), (1490,780), (1680,640)] %}
       <div id="{{ cid }}-mote-{{ loop.index0 }}" class="amb-dust-mote" style="left: {{ m[0] }}px; top: {{ m[1] }}px;"></div>
       {% endfor %}
+      {% endif %}
       {% endif %}
     </div>
     {% endif %}
@@ -167,7 +174,7 @@
 
     {% if transition_style and prev_image_src %}
       {% if transition_style == 'paper_slide' %}
-      tl.fromTo("#{{ cid }}-trans-plate", { x: 0 }, { x: -1980, duration: {{ trans_dur }}, ease: "power2.inOut" }, 0);
+      tl.fromTo("#{{ cid }}-trans-plate", { x: 0 }, { x: -{{ width + 60 }}, duration: {{ trans_dur }}, ease: "power2.inOut" }, 0);
       {% elif transition_style == 'torn_reveal' %}
       tl.fromTo(
         "#{{ cid }}-trans-plate",
@@ -176,8 +183,8 @@
         0
       );
       {% elif transition_style == 'layer_wipe' %}
-      tl.fromTo("#{{ cid }}-trans-plate", { x: 0, opacity: 1 }, { x: -1920, opacity: 0.9, duration: {{ trans_dur }}, ease: "power3.inOut" }, 0);
-      tl.fromTo("#{{ cid }}-trans-bar", { x: -1920 }, { x: 1960, duration: {{ trans_dur }}, ease: "power3.inOut" }, 0);
+      tl.fromTo("#{{ cid }}-trans-plate", { x: 0, opacity: 1 }, { x: -{{ width }}, opacity: 0.9, duration: {{ trans_dur }}, ease: "power3.inOut" }, 0);
+      tl.fromTo("#{{ cid }}-trans-bar", { x: -{{ width }} }, { x: {{ width + 40 }}, duration: {{ trans_dur }}, ease: "power3.inOut" }, 0);
       {% endif %}
     {% endif %}
 

@@ -28,18 +28,18 @@
       position: absolute;
       left: -80px;
       top: -40px;
-      width: 2080px;
-      height: 460px;
+      width: {{ width + 160 }}px;
+      height: {{ 640 if is_vertical else 460 }}px;
       background: linear-gradient(180deg, #efe6d3 0%, #cfc4ae 100%);
       clip-path: polygon(0 0, 100% 0, 100% 76%, 72% 88%, 35% 74%, 0 86%);
       opacity: 0.28;
     }
     .quote-sheet {
       position: absolute;
-      left: 220px;
-      right: 220px;
-      top: 240px;
-      padding: 56px 72px;
+      left: {{ 72 if is_vertical else 220 }}px;
+      right: {{ 72 if is_vertical else 220 }}px;
+      top: {{ 480 if is_vertical else 240 }}px;
+      padding: {{ '44px 44px' if is_vertical else '56px 72px' }};
       background: rgba(247, 238, 215, 0.96);
       border-left: 10px solid #9e4a36;
       box-shadow: 0 26px 60px rgba(18, 14, 10, 0.5);

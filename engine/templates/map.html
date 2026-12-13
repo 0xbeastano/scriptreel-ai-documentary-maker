@@ -10,31 +10,31 @@
       position: absolute;
       left: 0;
       top: 0;
-      width: {{ width }}px;
-      height: {{ height }}px;
+      width: {{ map_svg_w }}px;
+      height: {{ map_svg_h }}px;
       transform-origin: 0 0;
     }
     .map-img {
       position: absolute;
       left: 0;
       top: 0;
-      width: {{ width }}px;
-      height: {{ height }}px;
+      width: {{ map_svg_w }}px;
+      height: {{ map_svg_h }}px;
       display: block;
     }
     .route-svg {
       position: absolute;
       left: 0;
       top: 0;
-      width: {{ width }}px;
-      height: {{ height }}px;
+      width: {{ map_svg_w }}px;
+      height: {{ map_svg_h }}px;
       overflow: visible;
     }
     .map-badge {
       position: absolute;
-      left: 192px;
-      top: 108px;
-      max-width: 820px;
+      left: {{ 72 if is_vertical else 192 }}px;
+      top: {{ 120 if is_vertical else 108 }}px;
+      max-width: {{ width - 144 if is_vertical else 820 }}px;
       padding: 16px 28px;
       background: rgba(62, 50, 40, 0.92);
       border-left: 5px solid #9e4a36;
@@ -85,7 +85,7 @@
     <div id="{{ cid }}-map-clip" class="clip" data-start="0" data-duration="{{ duration }}" data-track-index="0">
       <div id="{{ cid }}-map-stage" data-layout-allow-overflow="true">
         <img class="map-img" src="{{ map_src }}" alt="{{ alt_text }}" />
-        <svg class="route-svg" viewBox="0 0 {{ width }} {{ height }}">
+        <svg class="route-svg" viewBox="0 0 {{ map_svg_w }} {{ map_svg_h }}">
           <defs>
             {% for route in map_routes %}
             <mask id="{{ cid }}-rmask-{{ loop.index0 }}" maskUnits="userSpaceOnUse">

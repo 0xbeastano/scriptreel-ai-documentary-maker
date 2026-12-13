@@ -219,6 +219,43 @@ def build_caption_groups(
     return groups_out
 
 
+def build_vertical_caption_groups(
+    aligned_words: list[dict[str, Any]],
+    words_per_cue: int = 2,
+) -> list[dict[str, Any]]:
+    """Group aligned words into punchy 1-3 word cues for vertical Shorts/Reels/TikTok."""
+    if not aligned_words:
+        return []
+    step = max(1, min(3, int(words_per_cue)))
+    groups_raw: list[list[dict[str, Any]]] = []
+    for i in range(0, len(aligned_words), step):
+        groups_raw.append(aligned_words[i : i + step])
+
+    groups_out: list[dict[str, Any]] = []
+    for idx, g_words in enumerate(groups_raw):
+        start = round(g_words[0]["start"], 3)
+        end = round(g_words[-1]["end"], 3)
+        if idx + 1 < len(groups_raw):
+            next_start = groups_raw[idx + 1][0]["start"]
+            end = round(min(next_start - 0.02, end + 0.12), 3)
+        else:
+            end = round(end + 0.25, 3)
+        if end <= start + 0.12:
+            end = round(start + 0.18, 3)
+        groups_out.append(
+            {
+                "id": f"cap-g{idx + 1:03d}",
+                "start": start,
+                "end": end,
+                "duration": round(end - start, 3),
+                "lines": [g_words],
+                "words": g_words,
+                "text": " ".join(w["display"] for w in g_words),
+            }
+        )
+    return groups_out
+
+
 def format_srt_time(seconds: float) -> str:
     ms_total = max(0, int(round(seconds * 1000)))
     hrs, rem = divmod(ms_total, 3600000)

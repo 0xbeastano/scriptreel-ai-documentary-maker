@@ -28,8 +28,8 @@
       position: absolute;
       left: -100px;
       top: -40px;
-      width: 2120px;
-      height: 440px;
+      width: {{ width + 200 }}px;
+      height: {{ 640 if is_vertical else 440 }}px;
       background: linear-gradient(180deg, #efe6d3 0%, #cfc4ae 100%);
       clip-path: polygon(0 0, 100% 0, 100% 72%, 68% 88%, 34% 70%, 0 84%);
       opacity: 0.2;
@@ -38,18 +38,18 @@
       position: absolute;
       left: -100px;
       bottom: -40px;
-      width: 2120px;
-      height: 380px;
+      width: {{ width + 200 }}px;
+      height: {{ 560 if is_vertical else 380 }}px;
       background: linear-gradient(180deg, #5e888b 0%, #2e4756 100%);
       clip-path: polygon(0 32%, 30% 18%, 62% 30%, 86% 14%, 100% 24%, 100% 100%, 0 100%);
       opacity: 0.45;
     }
     .title-panel {
       position: absolute;
-      left: 240px;
-      right: 240px;
-      top: 340px;
-      padding: 48px 64px;
+      left: {{ 72 if is_vertical else 240 }}px;
+      right: {{ 72 if is_vertical else 240 }}px;
+      top: {{ 620 if is_vertical else 340 }}px;
+      padding: {{ '44px 48px' if is_vertical else '48px 64px' }};
       background: rgba(46, 71, 86, 0.92);
       border-left: 8px solid #9e4a36;
       box-shadow: 0 24px 56px rgba(16, 12, 8, 0.45);

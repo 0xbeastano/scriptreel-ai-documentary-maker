@@ -29,17 +29,17 @@
     .mist-band {
       position: absolute;
       left: -160px;
-      top: 410px;
-      width: 2240px;
+      top: {{ 700 if is_vertical else 410 }}px;
+      width: {{ width + 320 }}px;
       height: 240px;
       background: radial-gradient(ellipse at center, rgba(247, 238, 215, 0.25) 0%, rgba(247, 238, 215, 0) 70%);
       pointer-events: none;
     }
     .cold-hook {
       position: absolute;
-      left: 220px;
-      right: 220px;
-      top: 140px;
+      left: {{ 72 if is_vertical else 220 }}px;
+      right: {{ 72 if is_vertical else 220 }}px;
+      top: {{ 220 if is_vertical else 140 }}px;
       padding: 20px 34px;
       background: rgba(46, 71, 86, 0.88);
       border-left: 6px solid #9e4a36;

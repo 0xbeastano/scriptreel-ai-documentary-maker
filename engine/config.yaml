@@ -15,6 +15,30 @@ video:
   shot_duration_max: 18.0
   max_static_seconds: 4.0
 
+vertical:
+  enabled: true
+  width: 1080
+  height: 1920
+  draft_width: 720
+  draft_height: 1280
+  caption_font_size: 58
+  caption_bottom_px: 280
+  words_per_cue: 2
+
+storyboard:
+  enabled: true
+  columns: 2
+  thumb_width: 640
+  thumb_height: 360
+  export_pdf: true
+
+trailer:
+  enabled: true
+  default_seconds: 40
+  gif_seconds: 9
+  max_mp4_mb: 9.0
+  max_gif_mb: 8.0
+
 beats:
   enabled: true
   beat_min: 3.0

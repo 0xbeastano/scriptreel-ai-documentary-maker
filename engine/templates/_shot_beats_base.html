@@ -30,8 +30,8 @@
     .mist-band {
       position: absolute;
       left: -160px;
-      top: 420px;
-      width: 2240px;
+      top: {{ 700 if is_vertical else 420 }}px;
+      width: {{ width + 320 }}px;
       height: 220px;
       background: radial-gradient(ellipse at center, rgba(247, 238, 215, 0.22) 0%, rgba(247, 238, 215, 0) 70%);
       pointer-events: none;

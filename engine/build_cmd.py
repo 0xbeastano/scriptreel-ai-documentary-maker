@@ -14,6 +14,7 @@ from .beats import plan_shot_beats, select_ambient_layer
 from .captions import (
     align_script_to_whisper,
     build_caption_groups,
+    build_vertical_caption_groups,
     export_film_srt,
     get_script_chapter_bodies,
 )
@@ -311,10 +312,12 @@ def build_chapter(
     focus_map: dict[str, list[dict[str, Any]]],
     config: dict[str, Any],
     env: Environment,
+    video_format: str = "landscape",
 ) -> tuple[bool, Path, list[dict[str, Any]], float]:
     fdir = film_dir(slug, config)
     cid_ch = ch["id"]
-    ch_dir = fdir / "chapters" / cid_ch
+    is_vertical = video_format == "vertical"
+    ch_dir = fdir / "chapters" / (f"{cid_ch}-vertical" if is_vertical else cid_ch)
     comp_dir = ch_dir / "compositions"
     assets_img_dir = ch_dir / "assets" / "images"
     assets_audio_dir = ch_dir / "assets" / "audio"
@@ -351,8 +354,9 @@ def build_chapter(
         print(f"[{cid_ch}] WARNING: missing audio/transcript; using fallback shot durations.")
         timed_shots = _default_durations(shots, audio_dur or len(shots) * 10.0)
 
-    width = int(config["video"]["width"])
-    height = int(config["video"]["height"])
+    v_cfg = config.get("vertical") or {}
+    width = int(v_cfg.get("width", 1080)) if is_vertical else int(config["video"]["width"])
+    height = int(v_cfg.get("height", 1920)) if is_vertical else int(config["video"]["height"])
     fps = int(config["video"]["fps"])
 
     cap_cfg = config.get("captions") or {}
@@ -380,6 +384,7 @@ def build_chapter(
                 cid="s00",
                 width=width,
                 height=height,
+                is_vertical=is_vertical,
                 duration=co_dur,
                 anim_duration=round(max(0.4, co_dur - 0.08), 2),
                 image_src=f"assets/images/{co_src.name}",
@@ -415,6 +420,7 @@ def build_chapter(
             "shot_id": sid,
             "width": width,
             "height": height,
+            "is_vertical": is_vertical,
             "fps": fps,
             "duration": duration,
             "anim_duration": anim_duration,
@@ -450,7 +456,7 @@ def build_chapter(
             if map_svg_src.exists():
                 _copy_if_different(map_svg_src, assets_maps_dir / map_svg_src.name)
                 ctx["map_src"] = f"assets/maps/{map_svg_src.name}"
-                ctx.update(build_map_context(shot, duration, config["map"]))
+                ctx.update(build_map_context(shot, duration, config["map"], view_width=width, view_height=height))
                 ctx["hud_start"] = 0.35
                 ctx["hud_duration"] = round(max(0.5, duration - 0.35), 2)
                 ctx["hud_badge_in"] = 0.45
@@ -504,7 +510,7 @@ def build_chapter(
         # Pause-aware 3-4s beats for image shots
         focus_pts = focus_map.get(img_ref or "", []) if img_ref else []
         ctx["beats"] = plan_shot_beats(
-            shot, ts.start, ts.end, words, focus_pts, has_cutout, config
+            shot, ts.start, ts.end, words, focus_pts, has_cutout, config, video_format=video_format
         )
 
         # Optional per-shot SFX
@@ -553,16 +559,25 @@ def build_chapter(
     has_captions = False
     if words and script_body:
         aligned = align_script_to_whisper(script_body, words, time_offset=cold_offset)
-        caption_groups = build_caption_groups(
-            aligned,
-            max_lines=int(cap_cfg.get("max_lines", 2)),
-            max_chars_per_line=int(cap_cfg.get("max_chars_per_line", 42)),
-        )
+        if is_vertical:
+            caption_groups = build_vertical_caption_groups(
+                aligned,
+                words_per_cue=int(v_cfg.get("words_per_cue", cap_cfg.get("shorts_words_per_cue", 2))),
+            )
+        else:
+            caption_groups = build_caption_groups(
+                aligned,
+                max_lines=int(cap_cfg.get("max_lines", 2)),
+                max_chars_per_line=int(cap_cfg.get("max_chars_per_line", 42)),
+            )
         if captions_burned_in and caption_groups:
             has_captions = True
             cap_html = env.get_template("captions.html").render(
                 width=width,
                 height=height,
+                is_vertical=is_vertical,
+                caption_font_size=int(v_cfg.get("caption_font_size", 58)),
+                caption_bottom_px=int(v_cfg.get("caption_bottom_px", 280)),
                 groups=caption_groups,
                 fonts=config["fonts"],
                 text_color=cap_cfg.get("text_color", "#F7EED7"),
@@ -612,7 +627,7 @@ def build_chapter(
         print(f"[{cid_ch}] HyperFrames check reported issues:\n{chk.stdout}\n{chk.stderr}")
     else:
         beat_count = sum(
-            len(plan_shot_beats(ts.shot, ts.start, ts.end, words, focus_map.get(ts.shot.get("image") or "", []), False, config))
+            len(plan_shot_beats(ts.shot, ts.start, ts.end, words, focus_map.get(ts.shot.get("image") or "", []), False, config, video_format=video_format))
             for ts in timed_shots
         )
         print(
@@ -628,7 +643,11 @@ def run_build(
     slug: str,
     config: dict[str, Any],
     chapter_filter: str | None = None,
+    video_format: str = "landscape",
 ) -> int:
+    if video_format == "vertical" and not (config.get("vertical") or {}).get("enabled", True):
+        print("Vertical format is disabled in config.yaml.")
+        return 1
     data = load_shots(slug, config)
     fdir = film_dir(slug, config)
     templates_dir = REPO_ROOT / config["paths"]["templates_dir"]
@@ -669,6 +688,7 @@ def run_build(
             focus_map,
             config,
             env,
+            video_format=video_format,
         )
         if cap_groups:
             srt_tracks.append((cum_offset, cap_groups))

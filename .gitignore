@@ -35,4 +35,8 @@ examples/*/script-voice.md
 examples/*/captions.srt
 *.mp4
 *.wav
+!docs/assets/trailer.mp4
+!docs/assets/*.png
+!assets/*.gif
+!assets/*.png
 tmp/

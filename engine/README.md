@@ -48,10 +48,14 @@ python engine/run.py <step> --film <slug> [options]
 | `draft` | Renders chapters at `720p` (`1280x720`) fast draft (`renders/chNN-engine-draft.mp4`). |
 | `render` | Renders chapters at `1080p` (`1920x1080`, `renders/chNN.mp4`), concatenates into `final.mp4` with `0.5s` crossfades, and prints YouTube chapter timestamps. |
 | `shorts` | Cuts up to 3 vertical `1080x1920` clips from `shorts` timestamps in `shots.json` with bold centered 1–3 word pop captions into `shorts/short-01.mp4` … `short-03.mp4`. |
+| `storyboard` | Builds PNG + PDF contact sheets of key frames per chapter with shot ID, timestamp, and caption line (`storyboards/`). |
+| `trailer` | Cuts cold open + strongest beats into a `720p` MP4 under `9 MB` (`--seconds`) plus an 8–10s looping GIF under `8 MB`. |
 | `all` | Runs `check -> images -> focus -> voice -> cutout -> build -> render`. |
 
 ### Useful Flags
-- `--chapter ch01`: Run `check`, `images`, `focus`, `voice`, `cutout`, `build`, `draft`, or `render` on a single chapter.
+- `--chapter ch01`: Run `check`, `images`, `focus`, `voice`, `cutout`, `build`, `draft`, `render`, or `storyboard` on a single chapter.
+- `--format vertical`: Build/draft/render in `1080x1920` vertical format (Shorts / Reels / TikTok) with bold pop captions.
+- `--seconds 40`: Target duration for `trailer`.
 - `--redo <shot-id>` (with `images` / `focus`) or `--redo 1` (with `voice` / `cutout`): Force regeneration.
 - `--batch`: Use Gemini Batch API for `images`.
 - `--yes` / `-y`: Skip the `y/n` confirmation prompt on `images`.
@@ -67,6 +71,9 @@ Every major engine feature can be switched on/off in `engine/config.yaml`:
 - `hooks.cold_open.enabled`, `hooks.chapter_teasers.enabled`, `hooks.pattern_interrupt_max_sec` (`75.0`)
 - `captions.burned_in`, `captions.export_srt`
 - `audio_mix.enabled` (off by default), `audio_mix.music_db` (`-24.0`), `audio_mix.duck_pause_db` (`-14.0`)
+- `vertical.enabled` (`true`), `vertical.width` (`1080`), `vertical.height` (`1920`)
+- `storyboard.enabled` (`true`), `storyboard.columns` (`2`), `storyboard.export_pdf` (`true`)
+- `trailer.enabled` (`true`), `trailer.default_seconds` (`40`), `trailer.max_mp4_mb` (`9.0`), `trailer.max_gif_mb` (`8.0`)
 
 ---
 

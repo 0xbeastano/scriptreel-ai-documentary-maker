@@ -44,15 +44,18 @@ def run_draft(
     slug: str,
     config: dict[str, Any],
     chapter_filter: str | None = None,
+    video_format: str = "landscape",
 ) -> int:
     data = load_shots(slug, config)
     fdir = film_dir(slug, config)
     renders_dir = fdir / "renders"
     renders_dir.mkdir(parents=True, exist_ok=True)
 
+    is_vertical = video_format == "vertical"
+    v_cfg = config.get("vertical") or {}
     fps = int(config["video"]["fps"])
-    dw = int(config["video"].get("draft_width", 1280))
-    dh = int(config["video"].get("draft_height", 720))
+    dw = int(v_cfg.get("draft_width", 720)) if is_vertical else int(config["video"].get("draft_width", 1280))
+    dh = int(v_cfg.get("draft_height", 1280)) if is_vertical else int(config["video"].get("draft_height", 720))
     quality = str(config["video"].get("draft_quality", "draft"))
     ffmpeg_bin = resolve_tool_bin("ffmpeg", config) or "ffmpeg"
 
@@ -60,21 +63,22 @@ def run_draft(
         cid = ch["id"]
         if chapter_filter and cid != chapter_filter:
             continue
-        ch_dir = fdir / "chapters" / cid
+        ch_dir = fdir / "chapters" / (f"{cid}-vertical" if is_vertical else cid)
         if not (ch_dir / "index.html").exists():
             raise FileNotFoundError(f"Built chapter missing ({ch_dir / 'index.html'}). Run 'build' first.")
 
-        tmp_1080 = renders_dir / f".{cid}-draft-1080.mp4"
-        draft_mp4 = renders_dir / f"{cid}-engine-draft.mp4"
-        print(f"[{cid}] Rendering draft ({quality}) -> {dw}x{dh}...")
-        _render_chapter(ch_dir, tmp_1080, quality, fps, config)
+        suffix = "-vertical" if is_vertical else ""
+        tmp_full = renders_dir / f".{cid}{suffix}-draft-full.mp4"
+        draft_mp4 = renders_dir / f"{cid}{suffix}-engine-draft.mp4"
+        print(f"[{cid}] Rendering {'vertical ' if is_vertical else ''}draft ({quality}) -> {dw}x{dh}...")
+        _render_chapter(ch_dir, tmp_full, quality, fps, config)
 
         subprocess.run(
             [
                 ffmpeg_bin,
                 "-y",
                 "-i",
-                str(tmp_1080),
+                str(tmp_full),
                 "-vf",
                 f"scale={dw}:{dh}:flags=lanczos",
                 "-c:v",
@@ -95,7 +99,7 @@ def run_draft(
             ],
             check=True,
         )
-        tmp_1080.unlink(missing_ok=True)
+        tmp_full.unlink(missing_ok=True)
         dur = probe_duration(draft_mp4, config)
         print(f"[{cid}] Draft ready ({dur:.2f}s): {draft_mp4.relative_to(REPO_ROOT)}")
 
@@ -176,12 +180,15 @@ def run_render(
     slug: str,
     config: dict[str, Any],
     chapter_filter: str | None = None,
+    video_format: str = "landscape",
 ) -> int:
     data = load_shots(slug, config)
     fdir = film_dir(slug, config)
     renders_dir = fdir / "renders"
     renders_dir.mkdir(parents=True, exist_ok=True)
 
+    is_vertical = video_format == "vertical"
+    suffix = "-vertical" if is_vertical else ""
     fps = int(config["video"]["fps"])
     quality = str(config["video"].get("render_quality", "looks"))
     crossfade = float(config["video"].get("crossfade_length", 0.5))
@@ -189,18 +196,19 @@ def run_render(
     rendered_all: list[tuple[str, str, Path]] = []
     for ch in data.get("chapters", []):
         cid = ch["id"]
-        out_mp4 = renders_dir / f"{cid}.mp4"
+        out_mp4 = renders_dir / f"{cid}{suffix}.mp4"
         if not chapter_filter or cid == chapter_filter:
-            ch_dir = fdir / "chapters" / cid
+            ch_dir = fdir / "chapters" / f"{cid}{suffix}"
             if not (ch_dir / "index.html").exists():
                 raise FileNotFoundError(f"Built chapter missing ({ch_dir / 'index.html'}). Run 'build' first.")
-            print(f"[{cid}] Rendering 1080p ({quality}) -> {out_mp4.name}...")
+            res_label = "1080x1920" if is_vertical else "1080p"
+            print(f"[{cid}] Rendering {res_label} ({quality}) -> {out_mp4.name}...")
             _render_chapter(ch_dir, out_mp4, quality, fps, config)
         if out_mp4.exists():
             rendered_all.append((cid, ch["title"], out_mp4))
 
     if not chapter_filter and len(rendered_all) == len(data.get("chapters", [])):
-        final_mp4 = fdir / "final.mp4"
+        final_mp4 = fdir / ("final-vertical.mp4" if is_vertical else "final.mp4")
         print(f"\nConcatenating {len(rendered_all)} chapters with {crossfade}s crossfades -> {final_mp4.name}...")
         concat_chapters_with_crossfade(rendered_all, final_mp4, crossfade, config)
         print(f"Final film ready: {final_mp4.relative_to(REPO_ROOT)}")

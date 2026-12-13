@@ -41,29 +41,34 @@ def latlon_to_svg(lat: float, lon: float, map_cfg: dict[str, Any]) -> tuple[floa
 def _camera_for_box(
     xs: list[float],
     ys: list[float],
-    width: float = 1920.0,
-    height: float = 1080.0,
+    svg_w: float = 1920.0,
+    svg_h: float = 1080.0,
+    view_w: float = 1920.0,
+    view_h: float = 1080.0,
     padding: float = 1.42,
 ) -> tuple[float, float, float]:
-    """Compute (scale, tx, ty) to frame all points cleanly on screen."""
+    """Compute (scale, tx, ty) to frame all points cleanly inside view_w x view_h."""
+    min_cover = max(view_w / svg_w, view_h / svg_h) * 1.02
     if not xs or not ys:
-        return 1.0, 0.0, 0.0
+        tx = (view_w - svg_w * min_cover) / 2.0
+        ty = (view_h - svg_h * min_cover) / 2.0
+        return round(min_cover, 3), round(tx, 1), round(ty, 1)
+
     min_x, max_x = min(xs), max(xs)
     min_y, max_y = min(ys), max(ys)
     span_x = max(140.0, max_x - min_x)
     span_y = max(90.0, max_y - min_y)
 
-    scale = min(width / (span_x * padding), height / (span_y * padding))
-    scale = max(1.05, min(3.6, scale))
+    scale = min(view_w / (span_x * padding), view_h / (span_y * padding))
+    scale = max(min_cover, min(4.0, scale))
 
     cx = (min_x + max_x) / 2.0
     cy = (min_y + max_y) / 2.0
-    tx = width / 2.0 - cx * scale
-    ty = height / 2.0 - cy * scale
+    tx = view_w / 2.0 - cx * scale
+    ty = view_h / 2.0 - cy * scale
 
-    # Clamp camera so the 1920x1080 SVG always covers the viewport (no blank margins)
-    tx = min(0.0, max(width * (1.0 - scale), tx))
-    ty = min(0.0, max(height * (1.0 - scale), ty))
+    tx = min(0.0, max(view_w - svg_w * scale, tx))
+    ty = min(0.0, max(view_h - svg_h * scale, ty))
     return round(scale, 3), round(tx, 1), round(ty, 1)
 
 
@@ -74,11 +79,9 @@ def _curved_path(x1: float, y1: float, x2: float, y2: float) -> str:
     dx = x2 - x1
     dy = y2 - y1
     dist = math.hypot(dx, dy) or 1.0
-    # Slight upward arc proportional to distance
     lift = min(42.0, max(12.0, dist * 0.14))
     nx = -dy / dist
     ny = dx / dist
-    # Prefer arching northward (negative y) when nearly horizontal
     if ny > 0 and abs(dx) > abs(dy):
         nx, ny = -nx, -ny
     cx = round(mx + nx * lift * 0.45, 1)
@@ -90,11 +93,16 @@ def build_map_context(
     shot: dict[str, Any],
     duration: float,
     map_cfg: dict[str, Any],
+    view_width: int = 1920,
+    view_height: int = 1080,
 ) -> dict[str, Any]:
     """Compute SVG pin coordinates, routes, camera keyframes, and HTML label positions."""
     m = shot.get("map") or {}
-    w = float(map_cfg.get("width", 1920))
-    h = float(map_cfg.get("height", 1080))
+    svg_w = float(map_cfg.get("width", 1920))
+    svg_h = float(map_cfg.get("height", 1080))
+    vw = float(view_width)
+    vh = float(view_height)
+    is_vertical = vh > vw
 
     raw_pins = m.get("pins") or []
     pin_lookup: dict[str, tuple[float, float]] = {}
@@ -137,27 +145,27 @@ def build_map_context(
             }
         )
 
-    base_scale, base_tx, base_ty = _camera_for_box(box_xs, box_ys, w, h)
-    # Gentle eased camera push-in or pan across the map shot
+    base_scale, _, _ = _camera_for_box(box_xs, box_ys, svg_w, svg_h, vw, vh)
+    min_cover = max(vw / svg_w, vh / svg_h) * 1.01
     motion = str(m.get("motion", "zoom_in")).lower()
     if motion == "zoom_out":
-        s_from = min(3.8, round(base_scale * 1.14, 3))
-        s_to = base_scale
+        s_from = min(4.2, round(base_scale * 1.14, 3))
+        s_to = max(min_cover, base_scale)
     elif motion == "pan_right":
-        s_from = base_scale
-        s_to = min(3.8, round(base_scale * 1.06, 3))
+        s_from = max(min_cover, base_scale)
+        s_to = min(4.2, round(base_scale * 1.06, 3))
     else:
-        s_from = max(1.0, round(base_scale * 0.92, 3))
-        s_to = min(3.8, round(base_scale * 1.08, 3))
+        s_from = max(min_cover, round(base_scale * 0.92, 3))
+        s_to = min(4.2, round(base_scale * 1.08, 3))
 
-    cx = (min(box_xs) + max(box_xs)) / 2.0 if box_xs else w / 2.0
-    cy = (min(box_ys) + max(box_ys)) / 2.0 if box_ys else h / 2.0
+    cx = (min(box_xs) + max(box_xs)) / 2.0 if box_xs else svg_w / 2.0
+    cy = (min(box_ys) + max(box_ys)) / 2.0 if box_ys else svg_h / 2.0
 
     def _clamp_cam(sc: float, dx: float = 0.0) -> dict[str, float]:
-        tx = w / 2.0 - cx * sc + dx
-        ty = h / 2.0 - cy * sc
-        tx = min(0.0, max(w * (1.0 - sc), tx))
-        ty = min(0.0, max(h * (1.0 - sc), ty))
+        tx = vw / 2.0 - cx * sc + dx
+        ty = vh / 2.0 - cy * sc
+        tx = min(0.0, max(vw - svg_w * sc, tx))
+        ty = min(0.0, max(vh - svg_h * sc, ty))
         return {"scale": round(sc, 3), "x": round(tx, 1), "y": round(ty, 1)}
 
     cam_from = _clamp_cam(s_from, dx=35.0 if motion == "pan_right" else 0.0)
@@ -166,21 +174,22 @@ def build_map_context(
     mid_tx = (cam_from["x"] + cam_to["x"]) / 2.0
     mid_ty = (cam_from["y"] + cam_to["y"]) / 2.0
 
-    # Place HTML pin labels cleanly in safe area without colliding
+    margin_x = 72.0 if is_vertical else 192.0
+    margin_top = 120.0 if is_vertical else 108.0
+    margin_bot = 460.0 if is_vertical else 210.0
+
     placed_boxes: list[tuple[float, float, float, float]] = []
-    # Reserve top-left badge zone if overlay label/date exists
     overlay = shot.get("overlay") or {}
     if overlay.get("label") or overlay.get("date"):
-        placed_boxes.append((170.0, 90.0, 860.0, 250.0))
+        placed_boxes.append((margin_x - 20.0, margin_top - 20.0, min(vw - margin_x, margin_x + 680.0), margin_top + 160.0))
 
     n_pins = max(1, len(pins_ctx))
     for i, pin in enumerate(pins_ctx):
         vx = pin["svg_x"] * mid_scale + mid_tx
         vy = pin["svg_y"] * mid_scale + mid_ty
-        est_w = min(460.0, max(150.0, len(pin["label"]) * 18.0 + 48.0))
+        est_w = min(vw - 2 * margin_x, max(150.0, len(pin["label"]) * 18.0 + 48.0))
         est_h = 60.0
 
-        # Try candidate offsets around pin: below-right, above-left, below-left, above-right
         candidates = [
             (vx + 22, vy + 24),
             (vx - est_w * 0.5, vy - 84),
@@ -189,8 +198,8 @@ def build_map_context(
         ]
         chosen_x, chosen_y = candidates[0]
         for cx_cand, cy_cand in candidates:
-            cx_c = max(192.0, min(w - 192.0 - est_w, cx_cand))
-            cy_c = max(108.0, min(h - 210.0 - est_h, cy_cand))
+            cx_c = max(margin_x, min(vw - margin_x - est_w, cx_cand))
+            cy_c = max(margin_top, min(vh - margin_bot - est_h, cy_cand))
             overlaps = any(
                 not (cx_c + est_w + 14 < bx1 or cx_c > bx2 + 14 or cy_c + est_h + 10 < by1 or cy_c > by2 + 10)
                 for bx1, by1, bx2, by2 in placed_boxes
@@ -199,8 +208,8 @@ def build_map_context(
                 chosen_x, chosen_y = cx_c, cy_c
                 break
         else:
-            chosen_x = max(192.0, min(w - 192.0 - est_w, vx - est_w / 2.0))
-            chosen_y = max(108.0, min(h - 210.0 - est_h, vy + 28 + i * 72))
+            chosen_x = max(margin_x, min(vw - margin_x - est_w, vx - est_w / 2.0))
+            chosen_y = max(margin_top, min(vh - margin_bot - est_h, vy + 28 + i * 72))
 
         placed_boxes.append((chosen_x, chosen_y, chosen_x + est_w, chosen_y + est_h))
         pin["label_x"] = round(chosen_x)
@@ -244,7 +253,6 @@ def build_map_context(
             }
         )
 
-    # Sequence origin/region pins early, and destination pins right as their route lands
     for i, pin in enumerate(pins_ctx):
         if pin["kind"] == "region":
             pin["appear_at"] = 0.7
@@ -258,6 +266,8 @@ def build_map_context(
             pin["label_at"] = round(pin["appear_at"] + 0.2, 2)
 
     return {
+        "map_svg_w": int(svg_w),
+        "map_svg_h": int(svg_h),
         "cam_from": cam_from,
         "cam_to": cam_to,
         "map_pins": pins_ctx,
