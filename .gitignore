@@ -1,0 +1,38 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Local toolchains, virtualenvs, and downloaded binaries/skills
+.venv/
+.tools/
+node_modules/
+.agents/
+.claude/
+agent/
+skills-lock.json
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Personal style & generated film outputs
+style/
+videos/
+audio-library/
+
+# HyperFrames / Build / Render artifacts
+.hyperframes/
+**/.hyperframes/
+examples/*/audio/
+examples/*/images/
+examples/*/chapters/
+examples/*/renders/
+examples/*/shorts/
+examples/*/final.mp4
+examples/*/script-voice.md
+examples/*/captions.srt
+*.mp4
+*.wav
+tmp/

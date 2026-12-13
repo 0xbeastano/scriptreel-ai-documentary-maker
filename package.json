@@ -1,0 +1,19 @@
+{
+  "name": "scriptreel-ai-documentary-maker",
+  "version": "1.0.0",
+  "description": "ScriptReel: Turn a script into a finished documentary, YouTube Short or Reel, with no editing software.",
+  "private": true,
+  "author": "0xbeastano",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/0xbeastano/scriptreel-ai-documentary-maker.git"
+  },
+  "homepage": "https://0xbeastano.github.io/scriptreel-ai-documentary-maker/",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "dependencies": {
+    "hyperframes": "0.10.39"
+  }
+}

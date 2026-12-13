@@ -1,0 +1,77 @@
+{
+  "film": "demo-film",
+  "pronunciations": {},
+  "cold_open": "off",
+  "chapters": [
+    {
+      "id": "ch01",
+      "title": "The Baltic Amber Route",
+      "shots": [
+        {
+          "id": "ch01-s01",
+          "anchor": "Long before paved Roman highways",
+          "image": "ch01-s01.png",
+          "prompt": "Wooden planked coastal boat resting on damp gravel beach beside pine trees and pale Baltic surf at golden sunrise, clear foreground shore rocks and misty horizon.",
+          "model": "flash",
+          "template": "zoom_in",
+          "overlay": {
+            "chapter_number": "Chapter I",
+            "chapter_title": "The Baltic Amber Route",
+            "label": "Baltic Coast",
+            "sublabel": "Ancient Trade Routes"
+          }
+        },
+        {
+          "id": "ch01-s02",
+          "anchor": "Light enough to float in salt",
+          "template": "map",
+          "map": {
+            "crop": "north_sea_full",
+            "motion": "zoom_in",
+            "pins": [
+              { "name": "Baltic Coast", "label": "Baltic Coast", "lat": 54.65, "lon": 19.9, "kind": "pin" },
+              { "name": "Jutland", "label": "Jutland", "lat": 56.2, "lon": 8.4, "kind": "pin" },
+              { "name": "Thames Estuary", "label": "Britain", "lat": 51.5, "lon": 0.7, "kind": "pin" }
+            ],
+            "routes": [
+              { "from": "Baltic Coast", "to": "Jutland", "dashed": false },
+              { "from": "Jutland", "to": "Thames Estuary", "dashed": true }
+            ]
+          },
+          "overlay": {
+            "label": "Northern Amber Trade",
+            "sublabel": "Baltic to North Sea"
+          }
+        },
+        {
+          "id": "ch01-s03",
+          "anchor": "In his Natural History the Roman",
+          "image": "ch01-s03.png",
+          "prompt": "Translucent golden amber beads and a small carved pendant on folded natural linen beside a bronze balance scale on an oak workbench.",
+          "model": "flash",
+          "template": "parallax",
+          "overlay": {
+            "label": "c. 77 CE",
+            "sublabel": "Roman Amber Craft"
+          }
+        },
+        {
+          "id": "ch01-s04",
+          "anchor": "Across more than a thousand miles",
+          "template": "quote_card",
+          "overlay": {
+            "quote": "So highly valued is amber that even a tiny human figurine carved from it exceeds the price of a living person.",
+            "attribution": "Pliny the Elder · Natural History, Book XXXVII"
+          }
+        }
+      ]
+    }
+  ],
+  "shorts": [
+    {
+      "start": "00:00",
+      "end": "00:35",
+      "hook": "How golden Baltic resin crossed ancient Europe"
+    }
+  ]
+}

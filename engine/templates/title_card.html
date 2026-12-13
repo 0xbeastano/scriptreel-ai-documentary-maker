@@ -1,0 +1,145 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #2e4756;
+    }
+    .paper-bg {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(155deg, #496a7c 0%, #2e4756 62%, #223540 100%);
+    }
+    .plate {
+      position: absolute;
+      inset: 0;
+      width: {{ width }}px;
+      height: {{ height }}px;
+      opacity: 0.32;
+    }
+    .plate img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .sky-plane {
+      position: absolute;
+      left: -100px;
+      top: -40px;
+      width: 2120px;
+      height: 440px;
+      background: linear-gradient(180deg, #efe6d3 0%, #cfc4ae 100%);
+      clip-path: polygon(0 0, 100% 0, 100% 72%, 68% 88%, 34% 70%, 0 84%);
+      opacity: 0.2;
+    }
+    .sea-plane {
+      position: absolute;
+      left: -100px;
+      bottom: -40px;
+      width: 2120px;
+      height: 380px;
+      background: linear-gradient(180deg, #5e888b 0%, #2e4756 100%);
+      clip-path: polygon(0 32%, 30% 18%, 62% 30%, 86% 14%, 100% 24%, 100% 100%, 0 100%);
+      opacity: 0.45;
+    }
+    .title-panel {
+      position: absolute;
+      left: 240px;
+      right: 240px;
+      top: 340px;
+      padding: 48px 64px;
+      background: rgba(46, 71, 86, 0.92);
+      border-left: 8px solid #9e4a36;
+      box-shadow: 0 24px 56px rgba(16, 12, 8, 0.45);
+    }
+    .tc-eyebrow {
+      font-family: {{ fonts.ui }};
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: #e8cb9b;
+      margin-bottom: 16px;
+    }
+    .tc-title {
+      font-family: {{ fonts.display }};
+      font-size: 76px;
+      font-weight: 700;
+      line-height: 1.06;
+      color: #efe6d3;
+    }
+    .tc-rule {
+      width: 140px;
+      height: 4px;
+      background: #d9a760;
+      margin-top: 26px;
+    }
+    .tc-sub {
+      font-family: {{ fonts.ui }};
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #cfc4ae;
+      margin-top: 20px;
+    }
+  </style>
+
+  <div id="root" data-composition-id="{{ cid }}" data-width="{{ width }}" data-height="{{ height }}">
+    <div id="{{ cid }}-bg-wrap" class="clip" data-start="0" data-duration="{{ duration }}" data-track-index="0">
+      <div class="paper-bg"></div>
+      {% if image_src %}
+      <div id="{{ cid }}-bg" class="plate" data-layout-allow-overflow="true">
+        <img src="{{ image_src }}" alt="{{ alt_text }}" />
+      </div>
+      {% endif %}
+      <div id="{{ cid }}-sky" class="sky-plane" data-layout-allow-overflow="true"></div>
+      <div id="{{ cid }}-sea" class="sea-plane" data-layout-allow-overflow="true"></div>
+    </div>
+
+    <div id="{{ cid }}-panel-clip" class="clip" data-start="0.15" data-duration="{{ panel_duration }}" data-track-index="1">
+      <div id="{{ cid }}-panel" class="title-panel">
+        <div class="tc-eyebrow">{{ card_eyebrow }}</div>
+        <div class="tc-title">{{ card_title }}</div>
+        <div class="tc-rule"></div>
+        {% if card_sub %}
+        <div class="tc-sub">{{ card_sub }}</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <script>
+    window.__timelines = window.__timelines || {};
+    const tl = gsap.timeline({ paused: true });
+    {% if image_src %}
+    tl.fromTo(
+      "#{{ cid }}-bg",
+      { scale: 1.0, x: 0, y: 0 },
+      { scale: 1.1, x: -20, y: -8, duration: {{ anim_duration }}, ease: "power1.inOut" },
+      0
+    );
+    {% endif %}
+    tl.fromTo(
+      "#{{ cid }}-sky",
+      { x: 30 },
+      { x: -40, duration: {{ anim_duration }}, ease: "power1.inOut" },
+      0
+    );
+    tl.fromTo(
+      "#{{ cid }}-sea",
+      { x: -30 },
+      { x: 40, duration: {{ anim_duration }}, ease: "power1.inOut" },
+      0
+    );
+    tl.fromTo(
+      "#{{ cid }}-panel",
+      { opacity: 0, y: 20 },
+      { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" },
+      0.2
+    );
+    window.__timelines["{{ cid }}"] = tl;
+  </script>
+</template>

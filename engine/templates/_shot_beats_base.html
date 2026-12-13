@@ -1,0 +1,115 @@
+{% from '_ambient_and_transitions.html' import ambient_css, ambient_html, ambient_js with context %}
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #2e4756;
+    }
+    .plate {
+      position: absolute;
+      inset: 0;
+      width: {{ width }}px;
+      height: {{ height }}px;
+    }
+    .plate img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .fg-band-fallback {
+      position: absolute;
+      inset: 0;
+      clip-path: polygon(0 79%, 100% 77%, 100% 100%, 0 100%);
+      background-image: url("{{ image_src }}");
+      background-size: cover;
+      background-position: center;
+    }
+    .mist-band {
+      position: absolute;
+      left: -160px;
+      top: 420px;
+      width: 2240px;
+      height: 220px;
+      background: radial-gradient(ellipse at center, rgba(247, 238, 215, 0.22) 0%, rgba(247, 238, 215, 0) 70%);
+      pointer-events: none;
+    }
+{{ ambient_css() }}
+{% include '_overlays_css.html' %}
+  </style>
+
+  <div id="root" data-composition-id="{{ cid }}" data-width="{{ width }}" data-height="{{ height }}">
+    {% for b in beats %}
+    <div id="{{ cid }}-b{{ b.index }}-wrap" class="clip" data-start="{{ b.local_start }}" data-duration="{{ b.duration }}" data-track-index="0">
+      {% if b.is_parallax %}
+      <div id="{{ cid }}-b{{ b.index }}-bg" class="plate" data-layout-allow-overflow="true">
+        <img src="{{ image_src }}" alt="{{ alt_text }}" />
+      </div>
+      <div id="{{ cid }}-b{{ b.index }}-mist" class="mist-band" data-layout-allow-overflow="true"></div>
+      {% if fg_cutout_src %}
+      <div id="{{ cid }}-b{{ b.index }}-fg" class="plate" data-layout-allow-overflow="true">
+        <img src="{{ fg_cutout_src }}" alt="{{ alt_text }} foreground" />
+      </div>
+      {% else %}
+      <div id="{{ cid }}-b{{ b.index }}-fg" class="plate fg-band-fallback" data-layout-allow-overflow="true"></div>
+      {% endif %}
+      {% else %}
+      <div id="{{ cid }}-b{{ b.index }}-bg" class="plate" data-layout-allow-overflow="true">
+        <img src="{{ image_src }}" alt="{{ alt_text }}" />
+      </div>
+      {% endif %}
+    </div>
+    {% endfor %}
+
+{{ ambient_html(cid, duration, ambient_layer, transition_style, prev_image_src, trans_clip_dur, teaser) }}
+{% include '_overlays_html.html' %}
+  </div>
+
+  <script>
+    window.__timelines = window.__timelines || {};
+    const tl = gsap.timeline({ paused: true });
+
+    {% for b in beats %}
+      {% if b.is_parallax %}
+      tl.fromTo(
+        "#{{ cid }}-b{{ b.index }}-bg",
+        { scale: 1.03, x: 18, y: 0{% if b.blend_in > 0 %}, opacity: 0{% endif %} },
+        { scale: 1.09, x: -18, y: -6, duration: {{ b.anim_duration }}, ease: "power1.inOut" },
+        {{ b.local_start }}
+      );
+      tl.fromTo(
+        "#{{ cid }}-b{{ b.index }}-fg",
+        { scale: 1.06, x: 46, y: 6{% if b.blend_in > 0 %}, opacity: 0{% endif %} },
+        { scale: 1.16, x: -46, y: -10, duration: {{ b.anim_duration }}, ease: "power1.inOut" },
+        {{ b.local_start }}
+      );
+      tl.fromTo(
+        "#{{ cid }}-b{{ b.index }}-mist",
+        { x: -70, opacity: 0.35 },
+        { x: 90, opacity: 0.7, duration: {{ b.anim_duration }}, ease: "none" },
+        {{ b.local_start }}
+      );
+      {% if b.blend_in > 0 %}
+      tl.to("#{{ cid }}-b{{ b.index }}-bg", { opacity: 1, duration: {{ b.blend_in }}, ease: "power1.out" }, {{ b.local_start }});
+      tl.to("#{{ cid }}-b{{ b.index }}-fg", { opacity: 1, duration: {{ b.blend_in }}, ease: "power1.out" }, {{ b.local_start }});
+      {% endif %}
+      {% else %}
+      tl.fromTo(
+        "#{{ cid }}-b{{ b.index }}-bg",
+        { scale: {{ b.kb_from.scale }}, x: {{ b.kb_from.x }}, y: {{ b.kb_from.y }}{% if b.blend_in > 0 %}, opacity: 0{% endif %} },
+        { scale: {{ b.kb_to.scale }}, x: {{ b.kb_to.x }}, y: {{ b.kb_to.y }}, duration: {{ b.anim_duration }}, ease: "power1.inOut" },
+        {{ b.local_start }}
+      );
+      {% if b.blend_in > 0 %}
+      tl.to("#{{ cid }}-b{{ b.index }}-bg", { opacity: 1, duration: {{ b.blend_in }}, ease: "power1.out" }, {{ b.local_start }});
+      {% endif %}
+      {% endif %}
+    {% endfor %}
+
+{{ ambient_js(cid, anim_duration, ambient_layer, transition_style, prev_image_src, trans_dur, teaser) }}
+{% include '_overlays_js.html' %}
+    window.__timelines["{{ cid }}"] = tl;
+  </script>
+</template>

@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width={{ width }}, height={{ height }}" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root {
+        --parchment: {{ palette.parchment }};
+        --cream: {{ palette.cream }};
+        --ochre: {{ palette.ochre }};
+        --limestone: {{ palette.limestone }};
+        --sandstone: {{ palette.sandstone }};
+        --umber: {{ palette.umber }};
+        --olive: {{ palette.olive }};
+        --teal: {{ palette.teal }};
+        --slate: {{ palette.slate }};
+        --deep-slate: {{ palette.deep_slate }};
+        --rust: {{ palette.rust }};
+        --font-display: {{ fonts.display }};
+        --font-ui: {{ fonts.ui }};
+        --font-mono: {{ fonts.mono }};
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        width: {{ width }}px;
+        height: {{ height }}px;
+        overflow: hidden;
+        background: var(--deep-slate);
+      }
+      #root {
+        position: relative;
+        width: {{ width }}px;
+        height: {{ height }}px;
+        overflow: hidden;
+        background: var(--deep-slate);
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="{{ total_duration }}"
+      data-width="{{ width }}"
+      data-height="{{ height }}"
+      data-fps="{{ fps }}"
+    >
+      {% if cold_open %}
+      <div
+        id="s00"
+        data-composition-id="s00"
+        data-composition-src="compositions/s00.html"
+        data-start="0"
+        data-duration="{{ cold_open.duration }}"
+        data-track-index="0"
+        data-track-kind="graphics"
+        data-width="{{ width }}"
+        data-height="{{ height }}"
+      ></div>
+      {% endif %}
+
+      {% for shot in shots %}
+      <div
+        id="{{ shot.comp_id }}"
+        data-composition-id="{{ shot.comp_id }}"
+        data-composition-src="compositions/{{ shot.comp_id }}.html"
+        data-start="{{ shot.start }}"
+        data-duration="{{ shot.duration }}"
+        data-track-index="0"
+        data-track-kind="graphics"
+        data-width="{{ width }}"
+        data-height="{{ height }}"
+      ></div>
+      {% endfor %}
+
+      {% if has_captions %}
+      <div
+        id="captions"
+        data-composition-id="captions"
+        data-composition-src="compositions/captions.html"
+        data-start="0"
+        data-duration="{{ total_duration }}"
+        data-track-index="1"
+        data-track-kind="captions"
+        data-width="{{ width }}"
+        data-height="{{ height }}"
+      ></div>
+      {% endif %}
+
+      {% if audio_src %}
+      <audio
+        id="narration"
+        class="clip"
+        src="{{ audio_src }}"
+        data-start="{{ narration_start }}"
+        data-duration="{{ audio_duration }}"
+        data-track-index="2"
+        data-volume="1"
+      ></audio>
+      {% endif %}
+
+      {% if music_track %}
+      <audio
+        id="bgm"
+        class="clip"
+        src="{{ music_track.src }}"
+        data-start="0"
+        data-duration="{{ total_duration }}"
+        data-track-index="3"
+        data-volume="1"
+        data-fade-in="{{ music_track.fade }}"
+        data-fade-out="{{ music_track.fade }}"
+        data-automation="{{ music_track.automation }}"
+      ></audio>
+      {% endif %}
+
+      {% for sfx in sfx_tracks %}
+      <audio
+        id="{{ sfx.id }}"
+        class="clip"
+        src="{{ sfx.src }}"
+        data-start="{{ sfx.start }}"
+        data-duration="{{ sfx.duration }}"
+        data-track-index="4"
+        data-volume="{{ sfx.volume }}"
+        data-fade-in="0.15"
+        data-fade-out="0.3"
+      ></audio>
+      {% endfor %}
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

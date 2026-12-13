@@ -1,0 +1,108 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #2e4756;
+    }
+    .plate {
+      position: absolute;
+      inset: 0;
+      width: {{ width }}px;
+      height: {{ height }}px;
+    }
+    .plate img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .fg-band-fallback {
+      position: absolute;
+      inset: 0;
+      clip-path: polygon(0 79%, 100% 77%, 100% 100%, 0 100%);
+      background-image: url("{{ image_src }}");
+      background-size: cover;
+      background-position: center;
+    }
+    .mist-band {
+      position: absolute;
+      left: -160px;
+      top: 410px;
+      width: 2240px;
+      height: 240px;
+      background: radial-gradient(ellipse at center, rgba(247, 238, 215, 0.25) 0%, rgba(247, 238, 215, 0) 70%);
+      pointer-events: none;
+    }
+    .cold-hook {
+      position: absolute;
+      left: 220px;
+      right: 220px;
+      top: 140px;
+      padding: 20px 34px;
+      background: rgba(46, 71, 86, 0.88);
+      border-left: 6px solid #9e4a36;
+      box-shadow: 0 14px 36px rgba(18, 14, 10, 0.42);
+    }
+    .cold-hook-text {
+      font-family: {{ fonts.display }};
+      font-size: 46px;
+      font-weight: 700;
+      color: #f7eed7;
+      line-height: 1.15;
+    }
+  </style>
+
+  <div id="root" data-composition-id="{{ cid }}" data-width="{{ width }}" data-height="{{ height }}">
+    <div id="{{ cid }}-bg-wrap" class="clip" data-start="0" data-duration="{{ duration }}" data-track-index="0">
+      <div id="{{ cid }}-bg" class="plate" data-layout-allow-overflow="true">
+        <img src="{{ image_src }}" alt="{{ alt_text }}" />
+      </div>
+      <div id="{{ cid }}-mist" class="mist-band" data-layout-allow-overflow="true"></div>
+      {% if fg_cutout_src %}
+      <div id="{{ cid }}-fg" class="plate" data-layout-allow-overflow="true">
+        <img src="{{ fg_cutout_src }}" alt="{{ alt_text }} foreground" />
+      </div>
+      {% else %}
+      <div id="{{ cid }}-fg" class="plate fg-band-fallback" data-layout-allow-overflow="true"></div>
+      {% endif %}
+    </div>
+
+    {% if hook_text %}
+    <div id="{{ cid }}-hook-clip" class="clip" data-start="0.3" data-duration="{{ (duration - 0.5) | round(2) }}" data-track-index="1">
+      <div id="{{ cid }}-hook" class="cold-hook">
+        <div class="cold-hook-text">{{ hook_text }}</div>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+
+  <script>
+    window.__timelines = window.__timelines || {};
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo(
+      "#{{ cid }}-bg",
+      { scale: 1.0, x: 0, y: 0 },
+      { scale: 1.11, x: -16, y: -8, duration: {{ anim_duration }}, ease: "power1.inOut" },
+      0
+    );
+    tl.fromTo(
+      "#{{ cid }}-fg",
+      { scale: 1.03, x: 0, y: 8 },
+      { scale: 1.2, x: -38, y: -14, duration: {{ anim_duration }}, ease: "power1.inOut" },
+      0
+    );
+    tl.fromTo(
+      "#{{ cid }}-mist",
+      { x: -80, opacity: 0.45 },
+      { x: 110, opacity: 0.8, duration: {{ anim_duration }}, ease: "none" },
+      0
+    );
+    {% if hook_text %}
+    tl.fromTo("#{{ cid }}-hook", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 0.35);
+    tl.to("#{{ cid }}-hook", { opacity: 0, y: -8, duration: 0.35, ease: "power2.in" }, {{ (duration - 0.6) | round(2) }});
+    {% endif %}
+    window.__timelines["{{ cid }}"] = tl;
+  </script>
+</template>

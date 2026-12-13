@@ -1,0 +1,131 @@
+{% from '_ambient_and_transitions.html' import ambient_css, ambient_html, ambient_js with context %}
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #2e4756;
+    }
+    .paper-bg {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(165deg, #496a7c 0%, #2e4756 58%, #243945 100%);
+    }
+    .sky-sheet {
+      position: absolute;
+      left: -80px;
+      top: -40px;
+      width: 2080px;
+      height: 520px;
+      background: linear-gradient(180deg, #efe6d3 0%, #cfc4ae 100%);
+      clip-path: polygon(0 0, 100% 0, 100% 78%, 72% 88%, 35% 74%, 0 86%);
+      box-shadow: 0 12px 30px rgba(24, 18, 12, 0.25);
+    }
+    .hill-sheet {
+      position: absolute;
+      left: -80px;
+      bottom: -40px;
+      width: 2080px;
+      height: 400px;
+      background: linear-gradient(180deg, #7e8457 0%, #5a603e 100%);
+      clip-path: polygon(0 38%, 28% 18%, 56% 32%, 82% 14%, 100% 26%, 100% 100%, 0 100%);
+      box-shadow: 0 -10px 26px rgba(20, 16, 12, 0.35);
+    }
+    .blueprint-frame {
+      position: absolute;
+      left: 340px;
+      top: 210px;
+      width: 1240px;
+      height: 620px;
+      background: rgba(239, 230, 211, 0.94);
+      border: 4px dashed #9e4a36;
+      box-shadow: 0 24px 56px rgba(20, 16, 12, 0.48);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 56px 84px;
+      text-align: center;
+    }
+    .ph-tag {
+      font-family: {{ fonts.ui }};
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #f7eed7;
+      background: #9e4a36;
+      padding: 10px 24px;
+      margin-bottom: 24px;
+    }
+    .ph-file {
+      font-family: {{ fonts.mono }};
+      font-size: 40px;
+      font-weight: 700;
+      color: #3e3228;
+      margin-bottom: 18px;
+    }
+    .ph-desc {
+      font-family: {{ fonts.display }};
+      font-size: 36px;
+      line-height: 1.3;
+      color: #3e3228;
+      max-width: 920px;
+    }
+    .ph-meta {
+      font-family: {{ fonts.ui }};
+      font-size: 28px;
+      font-weight: 600;
+      color: #2e4756;
+      margin-top: 22px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+{{ ambient_css() }}
+{% include '_overlays_css.html' %}
+  </style>
+
+  <div id="root" data-composition-id="{{ cid }}" data-width="{{ width }}" data-height="{{ height }}">
+    <div id="{{ cid }}-bg-wrap" class="clip" data-start="0" data-duration="{{ duration }}" data-track-index="0">
+      <div class="paper-bg"></div>
+      <div id="{{ cid }}-sky" class="sky-sheet" data-layout-allow-overflow="true"></div>
+      <div id="{{ cid }}-hill" class="hill-sheet" data-layout-allow-overflow="true"></div>
+      <div id="{{ cid }}-card" class="blueprint-frame">
+        <div class="ph-tag">Placeholder · Missing Asset</div>
+        <div class="ph-file">{{ missing_image_name }}</div>
+        <div class="ph-desc">{{ placeholder_desc }}</div>
+        <div class="ph-meta">16:9 · Cut-Paper Diorama · {{ template_name }}</div>
+      </div>
+    </div>
+
+{{ ambient_html(cid, duration, ambient_layer, transition_style, prev_image_src, trans_clip_dur, teaser) }}
+{% include '_overlays_html.html' %}
+  </div>
+
+  <script>
+    window.__timelines = window.__timelines || {};
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo(
+      "#{{ cid }}-sky",
+      { x: 24, y: 0 },
+      { x: -36, y: 8, duration: {{ anim_duration }}, ease: "power1.inOut" },
+      0
+    );
+    tl.fromTo(
+      "#{{ cid }}-hill",
+      { x: 48, y: 0 },
+      { x: -48, y: -6, duration: {{ anim_duration }}, ease: "power1.inOut" },
+      0
+    );
+    tl.fromTo(
+      "#{{ cid }}-card",
+      { x: 26, scale: 1.0 },
+      { x: -26, scale: 1.03, duration: {{ anim_duration }}, ease: "power1.inOut" },
+      0
+    );
+{{ ambient_js(cid, anim_duration, ambient_layer, transition_style, prev_image_src, trans_dur, teaser) }}
+{% include '_overlays_js.html' %}
+    window.__timelines["{{ cid }}"] = tl;
+  </script>
+</template>

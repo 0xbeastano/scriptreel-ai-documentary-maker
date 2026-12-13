@@ -1,0 +1,97 @@
+    .chapter-title-card {
+      position: absolute;
+      top: 108px;
+      left: 192px;
+      max-width: 1120px;
+      padding: 20px 32px 22px;
+      background: rgba(46, 71, 86, 0.92);
+      border-left: 6px solid #9e4a36;
+      box-shadow: 0 14px 32px rgba(24, 18, 12, 0.38);
+    }
+    .chapter-eyebrow {
+      font-family: {{ fonts.ui }};
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: #e8cb9b;
+      margin-bottom: 8px;
+    }
+    .chapter-headline {
+      font-family: {{ fonts.display }};
+      font-size: 52px;
+      font-weight: 700;
+      line-height: 1.06;
+      color: #efe6d3;
+    }
+    .hist-badge {
+      position: absolute;
+      {% if badge_pos == "top_left" %}
+      left: 192px;
+      top: 112px;
+      border-left: 5px solid #d9a760;
+      text-align: left;
+      {% elif badge_pos == "top_right" %}
+      right: 192px;
+      top: 112px;
+      border-right: 5px solid #9e4a36;
+      text-align: right;
+      {% elif badge_pos == "bottom_right" %}
+      right: 192px;
+      bottom: 112px;
+      border-right: 6px solid #d9a760;
+      text-align: right;
+      {% else %}
+      left: 192px;
+      bottom: 112px;
+      border-left: 5px solid #d9a760;
+      text-align: left;
+      {% endif %}
+      max-width: 920px;
+      padding: 16px 28px;
+      background: rgba(62, 50, 40, 0.92);
+      box-shadow: 0 12px 28px rgba(20, 16, 12, 0.38);
+    }
+    .hist-badge-title {
+      font-family: {{ fonts.display }};
+      font-size: 42px;
+      font-weight: 700;
+      color: #f7eed7;
+      line-height: 1.1;
+    }
+    .hist-badge-sub {
+      font-family: {{ fonts.ui }};
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #e8cb9b;
+      margin-top: 6px;
+    }
+    .quote-overlay-box {
+      position: absolute;
+      left: 240px;
+      right: 240px;
+      top: 320px;
+      padding: 40px 52px;
+      background: rgba(247, 238, 215, 0.95);
+      border-left: 8px solid #9e4a36;
+      box-shadow: 0 22px 48px rgba(20, 16, 12, 0.45);
+    }
+    .quote-overlay-text {
+      font-family: {{ fonts.display }};
+      font-size: 42px;
+      font-weight: 600;
+      font-style: italic;
+      line-height: 1.32;
+      color: #3e3228;
+    }
+    .quote-overlay-attr {
+      font-family: {{ fonts.ui }};
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #9e4a36;
+      margin-top: 18px;
+    }

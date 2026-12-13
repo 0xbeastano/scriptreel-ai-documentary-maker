@@ -1,0 +1,18 @@
+ScriptReel — Third-Party Notices and Credits
+
+ScriptReel (https://github.com/0xbeastano/scriptreel-ai-documentary-maker)
+uses or integrates with the following open-source projects and public-domain data:
+
+- HyperFrames (https://github.com/heygen-com/hyperframes)
+  Licensed under the Apache License 2.0.
+
+- Kokoro / kokoro-onnx (https://github.com/thewh1teagle/kokoro-onnx, https://huggingface.co/hexgrad/Kokoro-82M)
+  Licensed under the Apache License 2.0.
+
+- Whisper / whisper.cpp (https://github.com/ggml-org/whisper.cpp)
+  Licensed under the MIT License.
+
+- Natural Earth (https://www.naturalearthdata.com/)
+  Public domain map coastline vectors used in library/maps/map-north-sea-europe.svg.
+
+- Workflow inspired by @scalewithluv's guide.

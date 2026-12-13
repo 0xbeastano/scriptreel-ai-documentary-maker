@@ -1,0 +1,220 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #2e4756;
+    }
+    #{{ cid }}-map-stage {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: {{ width }}px;
+      height: {{ height }}px;
+      transform-origin: 0 0;
+    }
+    .map-img {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: {{ width }}px;
+      height: {{ height }}px;
+      display: block;
+    }
+    .route-svg {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: {{ width }}px;
+      height: {{ height }}px;
+      overflow: visible;
+    }
+    .map-badge {
+      position: absolute;
+      left: 192px;
+      top: 108px;
+      max-width: 820px;
+      padding: 16px 28px;
+      background: rgba(62, 50, 40, 0.92);
+      border-left: 5px solid #9e4a36;
+      box-shadow: 0 10px 26px rgba(20, 16, 12, 0.36);
+    }
+    .map-title {
+      font-family: {{ fonts.display }};
+      font-size: 40px;
+      font-weight: 700;
+      color: #f7eed7;
+      line-height: 1.1;
+    }
+    .map-sub {
+      font-family: {{ fonts.ui }};
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #e8cb9b;
+      margin-top: 4px;
+    }
+    .pin-label {
+      position: absolute;
+      padding: 10px 20px;
+      background: rgba(247, 238, 215, 0.95);
+      border: 2px solid #3e3228;
+      box-shadow: 0 8px 20px rgba(20, 16, 12, 0.32);
+      font-family: {{ fonts.display }};
+      font-size: 30px;
+      font-weight: 700;
+      color: #3e3228;
+      line-height: 1.1;
+      white-space: nowrap;
+    }
+    .pin-label-region {
+      background: rgba(46, 71, 86, 0.92);
+      border-color: #e8cb9b;
+      color: #efe6d3;
+      font-family: {{ fonts.ui }};
+      font-size: 28px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+{% include '_overlays_css.html' %}
+  </style>
+
+  <div id="root" data-composition-id="{{ cid }}" data-width="{{ width }}" data-height="{{ height }}">
+    <div id="{{ cid }}-map-clip" class="clip" data-start="0" data-duration="{{ duration }}" data-track-index="0">
+      <div id="{{ cid }}-map-stage" data-layout-allow-overflow="true">
+        <img class="map-img" src="{{ map_src }}" alt="{{ alt_text }}" />
+        <svg class="route-svg" viewBox="0 0 {{ width }} {{ height }}">
+          <defs>
+            {% for route in map_routes %}
+            <mask id="{{ cid }}-rmask-{{ loop.index0 }}" maskUnits="userSpaceOnUse">
+              <path
+                id="{{ cid }}-rmask-path-{{ loop.index0 }}"
+                d="{{ route.path_d }}"
+                fill="none"
+                stroke="#FFFFFF"
+                stroke-width="{{ route.stroke_width + 4 }}"
+                stroke-linecap="round"
+                pathLength="100"
+                stroke-dasharray="100 120"
+                stroke-dashoffset="110"
+              />
+            </mask>
+            {% endfor %}
+          </defs>
+          {% for route in map_routes %}
+          <path
+            id="{{ cid }}-route-{{ loop.index0 }}"
+            d="{{ route.path_d }}"
+            fill="none"
+            stroke="{{ route.color }}"
+            stroke-width="{{ route.stroke_width }}"
+            stroke-linecap="round"
+            {% if route.dashed %}stroke-dasharray="9 6"{% endif %}
+            mask="url(#{{ cid }}-rmask-{{ loop.index0 }})"
+          />
+          {% endfor %}
+          {% for pin in map_pins %}
+          {% if pin.kind != 'region' %}
+          <circle
+            id="{{ cid }}-dot-{{ loop.index0 }}"
+            cx="{{ pin.svg_x }}"
+            cy="{{ pin.svg_y }}"
+            r="0"
+            fill="{{ pin.fill }}"
+            stroke="{{ pin.stroke }}"
+            stroke-width="1.8"
+          />
+          {% endif %}
+          {% endfor %}
+        </svg>
+      </div>
+    </div>
+
+    <div id="{{ cid }}-hud-clip" class="clip" data-start="{{ hud_start }}" data-duration="{{ hud_duration }}" data-track-index="1">
+      {% if map_badge_title %}
+      <div id="{{ cid }}-map-badge" class="map-badge">
+        <div class="map-title">{{ map_badge_title }}</div>
+        {% if map_badge_sub %}
+        <div class="map-sub">{{ map_badge_sub }}</div>
+        {% endif %}
+      </div>
+      {% endif %}
+
+      {% for pin in map_pins %}
+      <div
+        id="{{ cid }}-lbl-{{ loop.index0 }}"
+        class="pin-label{% if pin.kind == 'region' %} pin-label-region{% endif %}"
+        style="left: {{ pin.label_x }}px; top: {{ pin.label_y }}px;"
+      >{{ pin.label }}</div>
+      {% endfor %}
+    </div>
+
+    {% if show_chapter_title %}
+    <div id="{{ cid }}-title-clip" class="clip" data-start="{{ title_start }}" data-duration="{{ title_dur }}" data-track-index="2">
+      <div id="{{ cid }}-title" class="chapter-title-card">
+        <div class="chapter-eyebrow">{{ chapter_label }}</div>
+        <div class="chapter-headline">{{ chapter_title }}</div>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+
+  <script>
+    window.__timelines = window.__timelines || {};
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo(
+      "#{{ cid }}-map-stage",
+      { scale: {{ cam_from.scale }}, x: {{ cam_from.x }}, y: {{ cam_from.y }} },
+      { scale: {{ cam_to.scale }}, x: {{ cam_to.x }}, y: {{ cam_to.y }}, duration: {{ anim_duration }}, ease: "power2.inOut" },
+      0
+    );
+    {% if map_badge_title %}
+    tl.fromTo(
+      "#{{ cid }}-map-badge",
+      { opacity: 0, y: -12 },
+      { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" },
+      {{ hud_badge_in }}
+    );
+    {% endif %}
+    {% for pin in map_pins %}
+    {% if pin.kind != 'region' %}
+    tl.fromTo(
+      "#{{ cid }}-dot-{{ loop.index0 }}",
+      { opacity: 0, attr: { r: 0.5 } },
+      { opacity: 1, attr: { r: {{ pin.radius }} }, duration: 0.35, ease: "back.out(1.6)" },
+      {{ pin.appear_at }}
+    );
+    {% endif %}
+    tl.fromTo(
+      "#{{ cid }}-lbl-{{ loop.index0 }}",
+      { opacity: 0, y: 10 },
+      { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" },
+      {{ pin.label_at }}
+    );
+    {% endfor %}
+    {% for route in map_routes %}
+    tl.fromTo(
+      "#{{ cid }}-rmask-path-{{ loop.index0 }}",
+      { strokeDashoffset: 110 },
+      { strokeDashoffset: 0, duration: {{ route.draw_duration }}, ease: "power2.inOut" },
+      {{ route.draw_at }}
+    );
+    {% endfor %}
+    {% if show_chapter_title %}
+    tl.fromTo(
+      "#{{ cid }}-title",
+      { opacity: 0, y: 14 },
+      { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" },
+      {{ title_in }}
+    );
+    tl.to(
+      "#{{ cid }}-title",
+      { opacity: 0, y: -8, duration: 0.35, ease: "power2.in" },
+      {{ title_out }}
+    );
+    {% endif %}
+    window.__timelines["{{ cid }}"] = tl;
+  </script>
+</template>

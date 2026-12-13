@@ -1,0 +1,46 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #2e4756;
+    }
+    .plate {
+      position: absolute;
+      inset: 0;
+      width: {{ width }}px;
+      height: {{ height }}px;
+    }
+    .plate img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+{% include '_overlays_css.html' %}
+  </style>
+
+  <div id="root" data-composition-id="{{ cid }}" data-width="{{ width }}" data-height="{{ height }}">
+    <div id="{{ cid }}-bg-wrap" class="clip" data-start="0" data-duration="{{ duration }}" data-track-index="0">
+      <div id="{{ cid }}-bg" class="plate" data-layout-allow-overflow="true">
+        <img src="{{ image_src }}" alt="{{ alt_text }}" />
+      </div>
+    </div>
+
+{% include '_overlays_html.html' %}
+  </div>
+
+  <script>
+    window.__timelines = window.__timelines || {};
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo(
+      "#{{ cid }}-bg",
+      { scale: {{ kb_from.scale }}, x: {{ kb_from.x }}, y: {{ kb_from.y }} },
+      { scale: {{ kb_to.scale }}, x: {{ kb_to.x }}, y: {{ kb_to.y }}, duration: {{ anim_duration }}, ease: "power1.inOut" },
+      0
+    );
+{% include '_overlays_js.html' %}
+    window.__timelines["{{ cid }}"] = tl;
+  </script>
+</template>

@@ -1,0 +1,45 @@
+    {% if show_chapter_title %}
+    tl.fromTo(
+      "#{{ cid }}-title",
+      { opacity: 0, y: 14 },
+      { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" },
+      {{ title_in }}
+    );
+    tl.to(
+      "#{{ cid }}-title",
+      { opacity: 0, y: -8, duration: 0.35, ease: "power2.in" },
+      {{ title_out }}
+    );
+    {% endif %}
+
+    {% if show_badge %}
+    tl.fromTo(
+      "#{{ cid }}-badge",
+      { opacity: 0, y: 12 },
+      { opacity: 1, y: 0, duration: 0.45, ease: "power4.out" },
+      {{ badge_in }}
+    );
+    {% if badge_fade_out %}
+    tl.to(
+      "#{{ cid }}-badge",
+      { opacity: 0, duration: 0.35, ease: "power2.in" },
+      {{ badge_out }}
+    );
+    {% endif %}
+    {% endif %}
+
+    {% if show_quote_overlay %}
+    tl.fromTo(
+      "#{{ cid }}-quote",
+      { opacity: 0, y: 16 },
+      { opacity: 1, y: 0, duration: 0.55, ease: "power3.out" },
+      {{ quote_in }}
+    );
+    {% if quote_fade_out %}
+    tl.to(
+      "#{{ cid }}-quote",
+      { opacity: 0, y: -10, duration: 0.4, ease: "power2.in" },
+      {{ quote_out }}
+    );
+    {% endif %}
+    {% endif %}

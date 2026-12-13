@@ -1,0 +1,151 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #3e3228;
+    }
+    .paper-bg {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(160deg, #496a7c 0%, #2e4756 58%, #243642 100%);
+    }
+    .plate {
+      position: absolute;
+      inset: 0;
+      width: {{ width }}px;
+      height: {{ height }}px;
+      opacity: 0.55;
+    }
+    .plate img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .sky-sheet {
+      position: absolute;
+      left: -80px;
+      top: -40px;
+      width: 2080px;
+      height: 460px;
+      background: linear-gradient(180deg, #efe6d3 0%, #cfc4ae 100%);
+      clip-path: polygon(0 0, 100% 0, 100% 76%, 72% 88%, 35% 74%, 0 86%);
+      opacity: 0.28;
+    }
+    .quote-sheet {
+      position: absolute;
+      left: 220px;
+      right: 220px;
+      top: 240px;
+      padding: 56px 72px;
+      background: rgba(247, 238, 215, 0.96);
+      border-left: 10px solid #9e4a36;
+      box-shadow: 0 26px 60px rgba(18, 14, 10, 0.5);
+    }
+    .quote-mark {
+      font-family: {{ fonts.display }};
+      font-size: 72px;
+      font-weight: 700;
+      line-height: 0.6;
+      color: #9e4a36;
+      margin-bottom: 18px;
+    }
+    .quote-body {
+      font-family: {{ fonts.display }};
+      font-size: 46px;
+      font-weight: 600;
+      font-style: italic;
+      line-height: 1.32;
+      color: #3e3228;
+    }
+    .quote-attr {
+      font-family: {{ fonts.ui }};
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #9e4a36;
+      margin-top: 28px;
+    }
+{% include '_overlays_css.html' %}
+  </style>
+
+  <div id="root" data-composition-id="{{ cid }}" data-width="{{ width }}" data-height="{{ height }}">
+    <div id="{{ cid }}-bg-wrap" class="clip" data-start="0" data-duration="{{ duration }}" data-track-index="0">
+      <div class="paper-bg"></div>
+      {% if image_src %}
+      <div id="{{ cid }}-bg" class="plate" data-layout-allow-overflow="true">
+        <img src="{{ image_src }}" alt="{{ alt_text }}" />
+      </div>
+      {% else %}
+      <div id="{{ cid }}-sky" class="sky-sheet" data-layout-allow-overflow="true"></div>
+      {% endif %}
+    </div>
+
+    <div id="{{ cid }}-quote-clip" class="clip" data-start="0.25" data-duration="{{ quote_card_duration }}" data-track-index="1">
+      <div id="{{ cid }}-sheet" class="quote-sheet">
+        <div class="quote-mark">“</div>
+        <div class="quote-body">{{ quote_text }}</div>
+        {% if quote_attr %}
+        <div class="quote-attr">{{ quote_attr }}</div>
+        {% endif %}
+      </div>
+    </div>
+
+    {% if show_chapter_title %}
+    <div id="{{ cid }}-title-clip" class="clip" data-start="{{ title_start }}" data-duration="{{ title_dur }}" data-track-index="2">
+      <div id="{{ cid }}-title" class="chapter-title-card">
+        <div class="chapter-eyebrow">{{ chapter_label }}</div>
+        <div class="chapter-headline">{{ chapter_title }}</div>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+
+  <script>
+    window.__timelines = window.__timelines || {};
+    const tl = gsap.timeline({ paused: true });
+    {% if image_src %}
+    tl.fromTo(
+      "#{{ cid }}-bg",
+      { scale: 1.0, x: 0, y: 0 },
+      { scale: 1.12, x: -24, y: -10, duration: {{ anim_duration }}, ease: "power1.inOut" },
+      0
+    );
+    {% else %}
+    tl.fromTo(
+      "#{{ cid }}-sky",
+      { x: 30 },
+      { x: -40, duration: {{ anim_duration }}, ease: "power1.inOut" },
+      0
+    );
+    {% endif %}
+    tl.fromTo(
+      "#{{ cid }}-sheet",
+      { opacity: 0, y: 18 },
+      { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" },
+      0.3
+    );
+    tl.to(
+      "#{{ cid }}-sheet",
+      { y: -6, duration: {{ anim_duration - 1.0 if anim_duration > 1.5 else 0.5 }}, ease: "power1.inOut" },
+      0.95
+    );
+    {% if show_chapter_title %}
+    tl.fromTo(
+      "#{{ cid }}-title",
+      { opacity: 0, y: 14 },
+      { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" },
+      {{ title_in }}
+    );
+    tl.to(
+      "#{{ cid }}-title",
+      { opacity: 0, y: -8, duration: 0.35, ease: "power2.in" },
+      {{ title_out }}
+    );
+    {% endif %}
+    window.__timelines["{{ cid }}"] = tl;
+  </script>
+</template>

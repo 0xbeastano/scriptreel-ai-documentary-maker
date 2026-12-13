@@ -1,0 +1,189 @@
+{# Ambient layers + incoming paper-style cross-shot transitions #}
+{% macro ambient_css() %}
+    .amb-mist {
+      position: absolute;
+      left: -180px;
+      top: 430px;
+      width: 2280px;
+      height: 240px;
+      background: radial-gradient(ellipse at center, rgba(247, 238, 215, 0.20) 0%, rgba(247, 238, 215, 0) 70%);
+      pointer-events: none;
+    }
+    .amb-shimmer {
+      position: absolute;
+      left: -240px;
+      bottom: 80px;
+      width: 2400px;
+      height: 280px;
+      background: linear-gradient(105deg, rgba(247, 238, 215, 0) 20%, rgba(247, 238, 215, 0.16) 45%, rgba(94, 136, 139, 0.14) 55%, rgba(247, 238, 215, 0) 80%);
+      pointer-events: none;
+    }
+    .amb-flicker {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 52% 48%, rgba(217, 167, 96, 0.24) 0%, rgba(217, 167, 96, 0) 62%);
+      pointer-events: none;
+    }
+    .amb-dust-mote {
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: rgba(247, 238, 215, 0.42);
+      pointer-events: none;
+    }
+    .trans-plate {
+      position: absolute;
+      inset: 0;
+      width: {{ width }}px;
+      height: {{ height }}px;
+      box-shadow: 18px 0 36px rgba(20, 16, 12, 0.55);
+    }
+    .trans-plate img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .trans-deckle-edge {
+      position: absolute;
+      top: 0;
+      right: -18px;
+      width: 22px;
+      height: {{ height }}px;
+      background: #efe6d3;
+      box-shadow: 0 0 18px rgba(20, 16, 12, 0.45);
+    }
+    .trans-wipe-bar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: {{ width }}px;
+      height: {{ height }}px;
+      background: linear-gradient(90deg, #efe6d3 0%, #efe6d3 96%, #9e4a36 96%, #9e4a36 100%);
+      box-shadow: 16px 0 38px rgba(20, 16, 12, 0.5);
+    }
+    .teaser-flash-card {
+      position: absolute;
+      inset: 0;
+      background: #2e4756;
+      opacity: 0;
+    }
+    .teaser-flash-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .teaser-pill {
+      position: absolute;
+      top: 108px;
+      left: 192px;
+      padding: 14px 26px;
+      background: rgba(62, 50, 40, 0.92);
+      border-left: 5px solid #9e4a36;
+      box-shadow: 0 10px 26px rgba(20, 16, 12, 0.42);
+    }
+    .teaser-pill-eyebrow {
+      font-family: {{ fonts.ui }};
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #e8cb9b;
+    }
+    .teaser-pill-title {
+      font-family: {{ fonts.display }};
+      font-size: 38px;
+      font-weight: 700;
+      color: #f7eed7;
+      margin-top: 4px;
+    }
+{% endmacro %}
+
+{% macro ambient_html(cid, duration, ambient_layer, transition_style, prev_image_src, trans_clip_dur, teaser) %}
+    {% if ambient_layer %}
+    <div id="{{ cid }}-amb-clip" class="clip" data-start="0" data-duration="{{ duration }}" data-track-index="1" data-layout-ignore="true">
+      {% if ambient_layer == 'mist' %}
+      <div id="{{ cid }}-amb-mist" class="amb-mist" data-layout-allow-overflow="true"></div>
+      {% elif ambient_layer == 'shimmer' %}
+      <div id="{{ cid }}-amb-shimmer" class="amb-shimmer" data-layout-allow-overflow="true"></div>
+      {% elif ambient_layer == 'flicker' %}
+      <div id="{{ cid }}-amb-flicker" class="amb-flicker"></div>
+      {% elif ambient_layer == 'dust' %}
+      {% for m in [(280,760), (540,620), (860,720), (1180,680), (1490,780), (1680,640)] %}
+      <div id="{{ cid }}-mote-{{ loop.index0 }}" class="amb-dust-mote" style="left: {{ m[0] }}px; top: {{ m[1] }}px;"></div>
+      {% endfor %}
+      {% endif %}
+    </div>
+    {% endif %}
+
+    {% if transition_style and prev_image_src %}
+    <div id="{{ cid }}-trans-clip" class="clip" data-start="0" data-duration="{{ trans_clip_dur }}" data-track-index="2" data-layout-ignore="true">
+      {% if transition_style == 'paper_slide' %}
+      <div id="{{ cid }}-trans-plate" class="trans-plate" data-layout-allow-overflow="true">
+        <img src="{{ prev_image_src }}" alt="Previous scene" />
+        <div class="trans-deckle-edge"></div>
+      </div>
+      {% elif transition_style == 'torn_reveal' %}
+      <div id="{{ cid }}-trans-plate" class="trans-plate" data-layout-allow-overflow="true">
+        <img src="{{ prev_image_src }}" alt="Previous scene" />
+      </div>
+      {% elif transition_style == 'layer_wipe' %}
+      <div id="{{ cid }}-trans-plate" class="trans-plate" data-layout-allow-overflow="true">
+        <img src="{{ prev_image_src }}" alt="Previous scene" />
+      </div>
+      <div id="{{ cid }}-trans-bar" class="trans-wipe-bar" data-layout-allow-overflow="true"></div>
+      {% endif %}
+    </div>
+    {% endif %}
+
+    {% if teaser and teaser.enabled %}
+    <div id="{{ cid }}-teaser-clip" class="clip" data-start="{{ teaser.start }}" data-duration="{{ teaser.duration }}" data-track-index="3">
+      <div id="{{ cid }}-teaser-card" class="teaser-flash-card" data-layout-allow-overflow="true">
+        <img src="{{ teaser.image_src }}" alt="Next chapter preview" />
+        <div class="teaser-pill">
+          <div class="teaser-pill-eyebrow">Coming Next</div>
+          <div class="teaser-pill-title">{{ teaser.title }}</div>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+{% endmacro %}
+
+{% macro ambient_js(cid, anim_duration, ambient_layer, transition_style, prev_image_src, trans_dur, teaser) %}
+    {% if ambient_layer == 'mist' %}
+    tl.fromTo("#{{ cid }}-amb-mist", { x: -80, opacity: 0.35 }, { x: 90, opacity: 0.68, duration: {{ anim_duration }}, ease: "none" }, 0);
+    {% elif ambient_layer == 'shimmer' %}
+    tl.fromTo("#{{ cid }}-amb-shimmer", { x: -120, opacity: 0.16 }, { x: 140, opacity: 0.32, duration: {{ anim_duration }}, ease: "sine.inOut" }, 0);
+    {% elif ambient_layer == 'flicker' %}
+    tl.fromTo("#{{ cid }}-amb-flicker", { opacity: 0.18 }, { opacity: 0.42, duration: {{ (anim_duration / 2) | round(2) }}, ease: "sine.inOut" }, 0);
+    tl.to("#{{ cid }}-amb-flicker", { opacity: 0.22, duration: {{ (anim_duration / 2) | round(2) }}, ease: "sine.inOut" }, {{ (anim_duration / 2) | round(2) }});
+    {% elif ambient_layer == 'dust' %}
+    {% for m in range(6) %}
+    tl.fromTo("#{{ cid }}-mote-{{ m }}", { y: 0, x: 0, opacity: 0.2 }, { y: -140, x: {{ 30 if m % 2 == 0 else -25 }}, opacity: 0.65, duration: {{ anim_duration }}, ease: "none" }, 0);
+    {% endfor %}
+    {% endif %}
+
+    {% if transition_style and prev_image_src %}
+      {% if transition_style == 'paper_slide' %}
+      tl.fromTo("#{{ cid }}-trans-plate", { x: 0 }, { x: -1980, duration: {{ trans_dur }}, ease: "power2.inOut" }, 0);
+      {% elif transition_style == 'torn_reveal' %}
+      tl.fromTo(
+        "#{{ cid }}-trans-plate",
+        { clipPath: "polygon(0% 0%, 100% 0%, 96% 20%, 100% 42%, 95% 65%, 100% 85%, 97% 100%, 0% 100%)" },
+        { clipPath: "polygon(0% 0%, 0% 0%, 0% 20%, 0% 42%, 0% 65%, 0% 85%, 0% 100%, 0% 100%)", duration: {{ trans_dur }}, ease: "power2.inOut" },
+        0
+      );
+      {% elif transition_style == 'layer_wipe' %}
+      tl.fromTo("#{{ cid }}-trans-plate", { x: 0, opacity: 1 }, { x: -1920, opacity: 0.9, duration: {{ trans_dur }}, ease: "power3.inOut" }, 0);
+      tl.fromTo("#{{ cid }}-trans-bar", { x: -1920 }, { x: 1960, duration: {{ trans_dur }}, ease: "power3.inOut" }, 0);
+      {% endif %}
+    {% endif %}
+
+    {% if teaser and teaser.enabled %}
+    tl.fromTo("#{{ cid }}-teaser-card", { opacity: 0, scale: 1.04 }, { opacity: 1, scale: 1.12, duration: 0.25, ease: "power2.out" }, {{ teaser.start }});
+    tl.to("#{{ cid }}-teaser-card", { scale: 1.16, duration: {{ (teaser.duration - 0.5) | round(2) }}, ease: "none" }, {{ (teaser.start + 0.25) | round(2) }});
+    tl.to("#{{ cid }}-teaser-card", { opacity: 0, duration: 0.22, ease: "power2.in" }, {{ (teaser.start + teaser.duration - 0.24) | round(2) }});
+    {% endif %}
+{% endmacro %}

@@ -1,0 +1,30 @@
+    {% if show_chapter_title %}
+    <div id="{{ cid }}-title-clip" class="clip" data-start="{{ title_start }}" data-duration="{{ title_dur }}" data-track-index="4">
+      <div id="{{ cid }}-title" class="chapter-title-card">
+        <div class="chapter-eyebrow">{{ chapter_label }}</div>
+        <div class="chapter-headline">{{ chapter_title }}</div>
+      </div>
+    </div>
+    {% endif %}
+
+    {% if show_badge %}
+    <div id="{{ cid }}-badge-clip" class="clip" data-start="{{ badge_start }}" data-duration="{{ badge_dur }}" data-track-index="{{ badge_track }}">
+      <div id="{{ cid }}-badge" class="hist-badge">
+        <div class="hist-badge-title">{{ badge_title }}</div>
+        {% if badge_sub %}
+        <div class="hist-badge-sub">{{ badge_sub }}</div>
+        {% endif %}
+      </div>
+    </div>
+    {% endif %}
+
+    {% if show_quote_overlay %}
+    <div id="{{ cid }}-quote-clip" class="clip" data-start="{{ quote_start }}" data-duration="{{ quote_dur }}" data-track-index="{{ quote_track }}">
+      <div id="{{ cid }}-quote" class="quote-overlay-box">
+        <div class="quote-overlay-text">{{ quote_text }}</div>
+        {% if quote_attr %}
+        <div class="quote-overlay-attr">{{ quote_attr }}</div>
+        {% endif %}
+      </div>
+    </div>
+    {% endif %}

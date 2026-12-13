@@ -1,0 +1,95 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .cap-group {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 66px;
+      text-align: center;
+      overflow: visible;
+      pointer-events: none;
+    }
+    .cap-box {
+      display: inline-block;
+      max-width: 1460px;
+      padding: 12px 30px 14px;
+      background: rgba(62, 50, 40, 0.80);
+      border-bottom: 3px solid rgba(217, 167, 96, 0.55);
+      box-shadow: 0 8px 24px rgba(16, 12, 8, 0.45);
+      overflow: visible;
+    }
+    .cap-line {
+      font-family: {{ fonts.display }};
+      font-size: 38px;
+      font-weight: 600;
+      line-height: 1.24;
+      color: {{ text_color }};
+      text-shadow: 0 2px 6px rgba(18, 14, 10, 0.72);
+      white-space: nowrap;
+    }
+    .cap-word {
+      color: {{ text_color }};
+    }
+  </style>
+
+  <div id="root" data-composition-id="captions" data-width="{{ width }}" data-height="{{ height }}">
+    {% for g in groups %}
+    <div
+      id="{{ g.id }}"
+      class="clip cap-group"
+      data-start="{{ g.start }}"
+      data-duration="{{ g.duration }}"
+      data-track-index="0"
+    >
+      <div id="{{ g.id }}-box" class="cap-box">
+        {% set ns = namespace(widx=0) %}
+        {% for line in g.lines %}
+        <div class="cap-line">
+          {% for w in line %}
+          <span id="{{ g.id }}-w{{ ns.widx }}" class="cap-word">{{ w.display }}</span>{% if not loop.last %} {% endif %}
+          {% set ns.widx = ns.widx + 1 %}
+          {% endfor %}
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <script>
+    window.__timelines = window.__timelines || {};
+    const tl = gsap.timeline({ paused: true });
+
+    {% for g in groups %}
+    {% set fd = 0.08 if g.duration < 0.36 else 0.12 %}
+    tl.fromTo(
+      "#{{ g.id }}-box",
+      { opacity: 0, y: 6 },
+      { opacity: 1, y: 0, duration: {{ fd }}, ease: "power2.out" },
+      {{ g.start }}
+    );
+    {% set ns = namespace(widx=0) %}
+    {% for line in g.lines %}
+      {% for w in line %}
+      tl.set("#{{ g.id }}-w{{ ns.widx }}", { color: "{{ highlight_color }}" }, {{ w.start }});
+      tl.set("#{{ g.id }}-w{{ ns.widx }}", { color: "{{ text_color }}" }, {{ w.end }});
+      {% set ns.widx = ns.widx + 1 %}
+      {% endfor %}
+    {% endfor %}
+    tl.to(
+      "#{{ g.id }}-box",
+      { opacity: 0, duration: {{ fd }}, ease: "power2.in" },
+      {{ (g.end - fd) | round(3) }}
+    );
+    tl.set("#{{ g.id }}-box", { opacity: 0, visibility: "hidden" }, {{ g.end }});
+    {% endfor %}
+
+    window.__timelines["captions"] = tl;
+  </script>
+</template>
