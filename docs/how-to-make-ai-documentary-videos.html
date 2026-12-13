@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>How to Make AI Documentary Videos with ScriptReel</title>
+    <meta
+      name="description"
+      content="Step-by-step guide to making 10–20 minute AI documentary videos for YouTube from script.md and shots.json using Kokoro TTS, Whisper, Gemini, and HyperFrames."
+    />
+    <link
+      rel="canonical"
+      href="https://0xbeastano.github.io/scriptreel-ai-documentary-maker/how-to-make-ai-documentary-videos.html"
+    />
+    <meta property="og:title" content="How to Make AI Documentary Videos with ScriptReel" />
+    <meta
+      property="og:description"
+      content="Step-by-step workflow to turn a researched script into a chaptered 1080p YouTube documentary without video editing software."
+    />
+    <meta
+      property="og:image"
+      content="https://0xbeastano.github.io/scriptreel-ai-documentary-maker/assets/social-preview.png"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container nav-wrap">
+        <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span><span>ScriptReel</span></a>
+        <nav class="nav-links" aria-label="Guide navigation">
+          <a href="index.html#outputs">Outputs</a>
+          <a href="index.html#quickstart">Quickstart</a>
+          <a href="index.html#guides">All Guides</a>
+        </nav>
+        <a class="btn btn-primary" href="index.html#quickstart">Get Started</a>
+      </div>
+    </header>
+
+    <main class="article-wrap">
+      <div class="breadcrumb"><a href="index.html">Home</a> / Guides / How to Make AI Documentary Videos</div>
+      <h1>How to Make AI Documentary Videos with ScriptReel</h1>
+      <p>
+        Producing a 10- to 20-minute documentary by hand usually means juggling separate apps for scriptwriting, voiceover, image prompts, timeline cutting, maps, and subtitles. ScriptReel replaces that manual timeline with a reproducible pipeline built around plain text files: <code>script.md</code>, <code>sources.md</code>, and <code>shots.json</code>. Once you run the setup from our <a href="index.html#quickstart">Quickstart</a>, every step runs from the command line or through your preferred AI coding agent.
+      </p>
+
+      <h2>Step 1: Scaffold a Film Project and Verify Your Sources</h2>
+      <p>
+        Start by initializing a workspace for your episode under <code>videos/&lt;slug&gt;/</code>. All media and render files inside <code>videos/</code> stay ignored by Git so your repository remains lightweight.
+      </p>
+      <pre>python engine/run.py init --film bronze-age-collapse</pre>
+      <p>
+        Before writing narration, populate <code>sources.md</code> with primary texts, museum records, or reference articles. In ScriptReel's studio workflow, every name, date, and statistic spoken in <code>script.md</code> must trace back to <code>sources.md</code>. If you draft a claim that still needs verification, tag it inline with <code>[CHECK]</code>. During narration generation, ScriptReel creates a clean <code>script-voice.md</code> file with <code>[CHECK]</code> markers and stage notes removed so uncertain tags are never read aloud.
+      </p>
+      <p>
+        Structure long documentaries into 6 to 8 chapters using Markdown headings such as <code>## Chapter 1: The Tin Routes</code>, keeping each chapter between 220 and 450 words (roughly 1.5 to 3 minutes of narration). Building and rendering per chapter keeps memory usage low and makes revisions fast.
+      </p>
+
+      <h2>Step 2: Plan Your Shots Without Hardcoding Timestamps</h2>
+      <p>
+        Traditional video scripts break down as soon as you re-record a sentence because every downstream timestamp shifts. ScriptReel solves this by matching spoken <strong>anchors</strong> in <code>shots.json</code> instead of manual timecodes. For each 10- to 18-second visual beat, copy the first 3 to 6 words of that sentence into the shot's <code>anchor</code> field.
+      </p>
+      <p>
+        Choose a template for each shot from <code>zoom_in</code>, <code>zoom_out</code>, <code>pan_left</code>, <code>pan_right</code>, <code>parallax</code>, <code>map</code>, <code>title_card</code>, or <code>quote_card</code>. To prevent viewer fatigue, insert a <code>map</code> or <code>quote_card</code> pattern interrupt at least once every 60 to 75 seconds. You can write <code>shots.json</code> manually using <code>engine/SCHEMA.md</code> or ask your agent to generate it with <code>prompts/film-kit.md</code>.
+      </p>
+
+      <h2>Step 3: Generate Local Voiceover and Word Timestamps</h2>
+      <p>
+        Run the <code>voice</code> step to synthesize narration per chapter using <a href="free-ai-narration-kokoro-tts.html">Kokoro TTS</a> and extract word-level timestamps using Whisper:
+      </p>
+      <pre>python engine/run.py voice --film bronze-age-collapse
+python engine/run.py check --film bronze-age-collapse</pre>
+      <p>
+        The <code>check</code> command validates your <code>shots.json</code> schema, matches every <code>anchor</code> against Whisper's JSON output, flags shots shorter than 5 seconds or longer than 18 seconds, and warns if any section exceeds 75 seconds without a pattern interrupt. If Whisper spells a historical name slightly differently, either adjust the <code>anchor</code> words or add a phonetic respelling inside <code>shots.json</code> under <code>pronunciations</code> and re-run <code>voice --redo 1</code>.
+      </p>
+
+      <h2>Step 4: Generate Style-Consistent Artwork and Parallax Depth</h2>
+      <p>
+        ScriptReel keeps visual tone consistent across dozens of shots by pairing your <code>style/style.md</code> guide with an optional reference image (<code>style/style-bible.png</code>). Every prompt automatically appends strict 16:9 and zero-text instructions so titles, dates, and labels are always rendered sharply in HTML rather than mangled by an image model.
+      </p>
+      <pre>python engine/run.py images --film bronze-age-collapse --batch
+python engine/run.py focus --film bronze-age-collapse
+python engine/run.py cutout --film bronze-age-collapse</pre>
+      <p>
+        Before calling Gemini, <code>images</code> prints an itemized cost estimate and waits for confirmation. Passing <code>--batch</code> submits jobs to the Gemini Batch API for roughly half the standard price. Next, <code>focus</code> calls <code>gemini-2.5-flash</code> once per image to record 3 to 5 focal coordinates in <code>focus.json</code> so Ken Burns reframing lands on real subjects, while <code>cutout</code> isolates foreground elements on <code>parallax</code> shots.
+      </p>
+
+      <h2>Step 5: Storyboard, Draft Review, and Final 1080p Assembly</h2>
+      <p>
+        Build the HyperFrames compositions, inspect a <a href="generate-storyboard-from-script.html">printable storyboard</a>, and render a fast 720p draft of Chapter 1 before committing CPU time to a full 1080p render:
+      </p>
+      <pre>python engine/run.py build --film bronze-age-collapse
+python engine/run.py storyboard --film bronze-age-collapse
+python engine/run.py draft --film bronze-age-collapse --chapter ch01
+python engine/run.py render --film bronze-age-collapse</pre>
+      <p>
+        When <code>render</code> finishes all chapters, FFmpeg joins <code>ch01.mp4</code> through <code>chNN.mp4</code> using smooth 0.5-second crossfades into <code>final.mp4</code> and prints ready-to-paste YouTube chapter timestamps. From the same project, you can also run <code>shorts</code> or <code>--format vertical</code> to publish companion <a href="ai-youtube-shorts-and-reels-maker.html">YouTube Shorts and Reels</a>.
+      </p>
+
+      <div class="related-box">
+        <h3>Next Guides</h3>
+        <ul>
+          <li><a href="index.html#quickstart">Run the 4-command Quickstart</a></li>
+          <li><a href="html-to-video-motion-graphics.html">How HTML-to-Video Motion Graphics Work</a></li>
+          <li><a href="automatic-captions-for-youtube-videos.html">Automatic Captions &amp; SRT Subtitles</a></li>
+        </ul>
+      </div>
+    </main>
+
+    <footer>
+      <div class="container">
+        <p><a href="index.html">Back to ScriptReel Home</a> · <a href="https://github.com/0xbeastano/scriptreel-ai-documentary-maker">GitHub Repository</a></p>
+      </div>
+    </footer>
+  </body>
+</html>

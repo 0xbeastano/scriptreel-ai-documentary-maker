@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Automatic Captions &amp; YouTube SRT Subtitles — ScriptReel</title>
+    <meta
+      name="description"
+      content="How ScriptReel aligns exact script.md spelling with local Whisper word timestamps for burned-in HTML captions, vertical pop cues, and YouTube captions.srt."
+    />
+    <link
+      rel="canonical"
+      href="https://0xbeastano.github.io/scriptreel-ai-documentary-maker/automatic-captions-for-youtube-videos.html"
+    />
+    <meta property="og:title" content="Automatic Captions &amp; YouTube SRT Subtitles — ScriptReel" />
+    <meta
+      property="og:description"
+      content="Get accurate spelling from script.md and millisecond timing from Whisper for burned-in captions, vertical Reels, and YouTube SRT export."
+    />
+    <meta
+      property="og:image"
+      content="https://0xbeastano.github.io/scriptreel-ai-documentary-maker/assets/social-preview.png"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container nav-wrap">
+        <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span><span>ScriptReel</span></a>
+        <nav class="nav-links" aria-label="Guide navigation">
+          <a href="index.html#outputs">Outputs</a>
+          <a href="index.html#quickstart">Quickstart</a>
+          <a href="index.html#guides">All Guides</a>
+        </nav>
+        <a class="btn btn-primary" href="index.html#quickstart">Get Started</a>
+      </div>
+    </header>
+
+    <main class="article-wrap">
+      <div class="breadcrumb"><a href="index.html">Home</a> / Guides / Automatic Captions &amp; SRT</div>
+      <h1>Automatic Captions &amp; YouTube SRT Subtitles</h1>
+      <p>
+        Standard speech-to-text subtitles often misspell historical names, Roman numerals, or domain terminology—even when you already wrote the exact script yourself. ScriptReel avoids those typos by aligning your original <code>script.md</code> text directly to local Whisper word timestamps (<code>small.en</code>). After following the <a href="index.html#quickstart">Quickstart</a>, both burned-in video captions and YouTube-ready <code>captions.srt</code> files are generated automatically.
+      </p>
+
+      <h2>Script-Aligned Timing Instead of Raw ASR Text</h2>
+      <p>
+        During <code>python engine/run.py voice --film &lt;slug&gt;</code>, ScriptReel runs <code>whisper.cpp</code> on each chapter WAV file and saves word timestamps into <code>videos/&lt;slug&gt;/audio/chNN.json</code>. Then, during <code>build</code>, <code>captions.py</code> runs a <code>SequenceMatcher</code> alignment between your clean <code>script.md</code> tokens and Whisper's recognized tokens:
+      </p>
+      <ul>
+        <li><strong>Spelling comes from <code>script.md</code>:</strong> Proper nouns, punctuation, em-dashes, and capitalization stay faithful to what you wrote.</li>
+        <li><strong>Timing comes from Whisper:</strong> Every word receives millisecond start and end timestamps (plus chapter crossfade offsets) so active-word highlights stay locked to the <a href="free-ai-narration-kokoro-tts.html">Kokoro narration</a>.</li>
+      </ul>
+
+      <h2>Three Caption Formats from One Alignment</h2>
+      <ol>
+        <li><strong>Widescreen burned-in captions (1920x1080):</strong> Wrapped cleanly at clause and sentence boundaries into at most 2 balanced lines of 42 characters, with active word highlighting in ochre gold over a translucent umber bar. When burned-in captions are enabled, ScriptReel's HTML overlays automatically move date/location badges to the upper corners so nothing overlaps.</li>
+        <li><strong>YouTube <code>captions.srt</code> export:</strong> Written to <code>videos/&lt;slug&gt;/captions.srt</code> across all chapters, automatically compensating for Chapter 1 cold-open offsets and 0.5-second inter-chapter crossfades. Upload this file directly to YouTube Studio for searchable closed captions.</li>
+        <li><strong>Bold vertical pop captions (1080x1920):</strong> Used in both <code>--format vertical</code> builds and <code>shorts</code> cuts, displaying 1–3 bold uppercase words per cue in the center-lower safe area for <a href="ai-youtube-shorts-and-reels-maker.html">Shorts, Reels, and TikTok</a>.</li>
+      </ol>
+
+      <h2>Toggling Captions in <code>engine/config.yaml</code></h2>
+      <p>
+        Want clean video without burned-in text while keeping an external <code>captions.srt</code> file for YouTube? Set <code>burned_in: false</code> and <code>export_srt: true</code> under <code>captions</code> in <code>engine/config.yaml</code>, then re-run <code>build</code> and <code>render</code>.
+      </p>
+      <pre>captions:
+  burned_in: false
+  export_srt: true</pre>
+
+      <div class="related-box">
+        <h3>Related Guides</h3>
+        <ul>
+          <li><a href="free-ai-narration-kokoro-tts.html">Free AI Narration with Kokoro TTS</a></li>
+          <li><a href="ai-youtube-shorts-and-reels-maker.html">AI YouTube Shorts &amp; Reels Maker</a></li>
+          <li><a href="how-to-make-ai-documentary-videos.html">How to Make AI Documentary Videos</a></li>
+        </ul>
+      </div>
+    </main>
+
+    <footer>
+      <div class="container">
+        <p><a href="index.html">Back to ScriptReel Home</a> · <a href="https://github.com/0xbeastano/scriptreel-ai-documentary-maker">GitHub Repository</a></p>
+      </div>
+    </footer>
+  </body>
+</html>

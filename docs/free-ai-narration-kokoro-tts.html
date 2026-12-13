@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Free AI Narration with Kokoro TTS — ScriptReel</title>
+    <meta
+      name="description"
+      content="Generate natural documentary voiceovers locally and for free using Kokoro-82M (kokoro-onnx), clean script preprocessing, and pronunciation overrides."
+    />
+    <link
+      rel="canonical"
+      href="https://0xbeastano.github.io/scriptreel-ai-documentary-maker/free-ai-narration-kokoro-tts.html"
+    />
+    <meta property="og:title" content="Free AI Narration with Kokoro TTS — ScriptReel" />
+    <meta
+      property="og:description"
+      content="Offline documentary voice synthesis with Kokoro-82M: zero subscription fees, clean script-voice.md stripping, and phonetic pronunciation maps."
+    />
+    <meta
+      property="og:image"
+      content="https://0xbeastano.github.io/scriptreel-ai-documentary-maker/assets/social-preview.png"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container nav-wrap">
+        <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span><span>ScriptReel</span></a>
+        <nav class="nav-links" aria-label="Guide navigation">
+          <a href="index.html#outputs">Outputs</a>
+          <a href="index.html#quickstart">Quickstart</a>
+          <a href="index.html#guides">All Guides</a>
+        </nav>
+        <a class="btn btn-primary" href="index.html#quickstart">Get Started</a>
+      </div>
+    </header>
+
+    <main class="article-wrap">
+      <div class="breadcrumb"><a href="index.html">Home</a> / Guides / Free AI Narration with Kokoro TTS</div>
+      <h1>Free Offline AI Narration with Kokoro TTS</h1>
+      <p>
+        Cloud voice APIs often charge per character or lock natural documentary voices behind monthly plans—making 15-minute scripts expensive to revise. ScriptReel runs <strong>Kokoro-82M</strong> (<code>kokoro-onnx</code>) directly on your own machine inside a local Python virtual environment. After running the setup script from the <a href="index.html#quickstart">Quickstart</a>, you can synthesize unlimited narration audio completely free and offline.
+      </p>
+
+      <h2>How ScriptReel Prepares Your Script for Voiceover</h2>
+      <p>
+        Your master <code>videos/&lt;slug&gt;/script.md</code> file often contains research reminders, Markdown formatting, or inline notes that should never appear in spoken audio. When you run:
+      </p>
+      <pre>python engine/run.py voice --film my-documentary</pre>
+      <p>
+        ScriptReel parses every <code>## Chapter N: Title</code> section and writes a clean copy to <code>videos/&lt;slug&gt;/script-voice.md</code>. During cleaning, it strips <code>[CHECK]</code> tags, removes stage notes such as <code>*(visual beat)*</code>, removes word-count metadata lines, and strips Markdown bold/italic markers while preserving your punctuation and paragraph pauses. Only <code>script-voice.md</code> is passed to Kokoro, while your original <code>script.md</code> remains intact for <a href="automatic-captions-for-youtube-videos.html">script-aligned captions</a>.
+      </p>
+
+      <h2>Choosing Voices and Speed</h2>
+      <p>
+        By default, <code>engine/config.yaml</code> selects the British documentary narrator voice <code>bm_george</code> at speed <code>1.0</code>. You can switch to any Kokoro voice bundled by HyperFrames—such as <code>bm_daniel</code>, <code>am_michael</code>, <code>am_adam</code>, <code>bf_emma</code>, <code>af_heart</code>, or <code>af_nova</code>—by updating <code>audio.voice</code> and <code>audio.voice_speed</code> in <code>engine/config.yaml</code>.
+      </p>
+      <p>
+        To preview available voices locally, run:
+      </p>
+      <pre>node node_modules/hyperframes/bin/hyperframes.mjs tts --list</pre>
+
+      <h2>Fixing Proper Noun Pronunciations</h2>
+      <p>
+        Historical places, Latin terms, or technical names sometimes sound off when synthesized literally. Instead of altering your readable <code>script.md</code> (which would corrupt burned-in captions and <code>captions.srt</code>), add a <code>pronunciations</code> dictionary at the top of <code>shots.json</code>:
+      </p>
+      <pre>{
+  "film": "my-documentary",
+  "pronunciations": {
+    "Succinum": "Suck-ih-num",
+    "Massalia": "Mah-sah-lee-ah"
+  }
+}</pre>
+      <p>
+        ScriptReel applies those phonetic replacements only when generating <code>script-voice.md</code> for Kokoro TTS, keeping your visual captions accurate. Re-run just the affected chapter without rebuilding the rest of the film:
+      </p>
+      <pre>python engine/run.py voice --film my-documentary --chapter ch01 --redo 1</pre>
+
+      <h2>Audio Mixing &amp; Automatic Ducking</h2>
+      <p>
+        When you want background music and sound effects behind your Kokoro narration, drop royalty-free tracks into <code>audio-library/music/</code> and <code>audio-library/sfx/</code>, set <code>audio_mix.enabled: true</code> in <code>engine/config.yaml</code>, and re-run <code>build</code>. ScriptReel uses Whisper word timings to duck music to <code>-24 dB</code> under speech and raise it smoothly to <code>-14 dB</code> during pauses.
+      </p>
+
+      <div class="related-box">
+        <h3>Related Guides</h3>
+        <ul>
+          <li><a href="automatic-captions-for-youtube-videos.html">Automatic Captions &amp; SRT Subtitles</a></li>
+          <li><a href="how-to-make-ai-documentary-videos.html">How to Make AI Documentary Videos</a></li>
+          <li><a href="ai-youtube-shorts-and-reels-maker.html">AI YouTube Shorts &amp; Reels Maker</a></li>
+        </ul>
+      </div>
+    </main>
+
+    <footer>
+      <div class="container">
+        <p><a href="index.html">Back to ScriptReel Home</a> · <a href="https://github.com/0xbeastano/scriptreel-ai-documentary-maker">GitHub Repository</a></p>
+      </div>
+    </footer>
+  </body>
+</html>

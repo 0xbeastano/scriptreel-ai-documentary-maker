@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ScriptReel: Open-Source AI Documentary &amp; Shorts Maker</title>
+    <meta
+      name="description"
+      content="Turn a script into a finished YouTube documentary, Short, Reel, storyboard, and captioned motion graphics with HyperFrames, free Kokoro TTS, Whisper timing, and Gemini images."
+    />
+    <link rel="canonical" href="https://0xbeastano.github.io/scriptreel-ai-documentary-maker/" />
+    <meta property="og:title" content="ScriptReel: Open-Source AI Documentary &amp; Shorts Maker" />
+    <meta
+      property="og:description"
+      content="Turn a script into a finished documentary, YouTube Short or Reel, with no editing software."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://0xbeastano.github.io/scriptreel-ai-documentary-maker/" />
+    <meta
+      property="og:image"
+      content="https://0xbeastano.github.io/scriptreel-ai-documentary-maker/assets/social-preview.png"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="ScriptReel: Open-Source AI Documentary &amp; Shorts Maker" />
+    <meta
+      name="twitter:description"
+      content="Open-source AI video maker: HTML to video with HyperFrames, free Kokoro narration, Whisper timing, storyboards, and Shorts."
+    />
+    <meta
+      name="twitter:image"
+      content="https://0xbeastano.github.io/scriptreel-ai-documentary-maker/assets/social-preview.png"
+    />
+    <link rel="stylesheet" href="styles.css" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "SoftwareSourceCode",
+            "name": "ScriptReel",
+            "description": "Open-source AI documentary and short-video maker that turns a script and shot list into 1080p MP4 films, YouTube Shorts, Reels, storyboards, and captions.",
+            "codeRepository": "https://github.com/0xbeastano/scriptreel-ai-documentary-maker",
+            "programmingLanguage": ["Python", "JavaScript", "HTML"],
+            "license": "https://opensource.org/licenses/MIT",
+            "author": {
+              "@type": "Person",
+              "name": "0xbeastano"
+            }
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "How do I make AI documentary videos for YouTube?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Run init --film my-topic, write script.md and shots.json (or use prompts/film-kit.md with an AI agent), then run voice, check, images --batch, build, and render. ScriptReel outputs chaptered 1920x1080 MP4 files, a concatenated final.mp4, YouTube chapter timestamps, and a captions.srt file."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Can it make YouTube Shorts and Instagram Reels?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes, in two ways. Pass --format vertical to build, draft, and render to produce a full 1080x1920 video from any short script with bold pop captions and transitions, or run shorts --film <slug> to slice up to 3 vertical highlights out of a finished widescreen documentary."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Can it generate a storyboard from a script?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes. Run python engine/run.py storyboard --film <slug> to generate PNG contact sheets per chapter and a combined storyboard.pdf, each displaying key frames, shot IDs, timestamps, and aligned caption lines."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Do I need video editing software?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "No. Every scene, Ken Burns motion beat, paper transition, map animation, title card, caption track, and audio crossfade is generated from HTML templates and rendered locally with HyperFrames and FFmpeg."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "How much does one video cost?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Voiceover (Kokoro), word timing (Whisper), captions, maps, and rendering are free and run locally on your machine. You only pay Gemini API image costs if you generate artwork via images: roughly $0.025 per flash image or $0.067 per pro image with --batch."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Is the narration voice free?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes. ScriptReel uses the open-source Kokoro-82M model (kokoro-onnx) locally on your CPU with no subscription, character limit, or cloud TTS bill."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Which AI agents does it work with?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "AGENTS.md and the workflow prompts under prompts/ are built to work cleanly with Antigravity, Claude Code, Gemini CLI, and Codex. You can also run every CLI command directly yourself without an agent."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Can I use my own art style?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes. Copy examples/style-example/style.md to style/style.md, rewrite the style paragraph for your look, and drop your own reference image at style/style-bible.png."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container nav-wrap">
+        <a class="brand" href="index.html">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <span>ScriptReel</span>
+        </a>
+        <nav class="nav-links" aria-label="Primary navigation">
+          <a href="#outputs">What You Can Make</a>
+          <a href="#workflow">How It Works</a>
+          <a href="#quickstart">Quickstart</a>
+          <a href="#guides">Guides</a>
+          <a href="#faq">FAQ</a>
+        </nav>
+        <a
+          class="btn btn-primary"
+          href="https://github.com/0xbeastano/scriptreel-ai-documentary-maker"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          ★ Star on GitHub
+        </a>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="container hero-grid">
+          <div>
+            <span class="eyebrow">MIT Open Source · Local-First Pipeline</span>
+            <h1>ScriptReel: Open-Source AI Documentary &amp; Shorts Maker</h1>
+            <p class="lead">
+              Turn a script into a finished documentary, YouTube Short or Reel, with no editing software.
+            </p>
+            <div class="hero-actions">
+              <a class="btn btn-primary" href="#quickstart">Get Started in 4 Commands</a>
+              <a
+                class="btn btn-outline"
+                href="https://github.com/0xbeastano/scriptreel-ai-documentary-maker"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                View Repository
+              </a>
+            </div>
+            <p class="hero-meta">
+              Free Kokoro narration · Whisper word timing · HyperFrames HTML-to-video · Gemini images · Works with Antigravity, Claude Code, Gemini CLI &amp; Codex
+            </p>
+          </div>
+          <div class="video-frame">
+            <video
+              src="assets/trailer.mp4"
+              poster="assets/poster.png"
+              muted
+              autoplay
+              loop
+              playsinline
+              controls
+              aria-label="ScriptReel demo trailer showing animated maps, motion beats, and burned-in captions"
+            >
+              Your browser does not support HTML5 video.
+            </video>
+          </div>
+        </div>
+      </section>
+
+      <section id="outputs">
+        <div class="container">
+          <h2 class="section-title">What you can make</h2>
+          <p class="section-sub">
+            One structured script and shot list drives widescreen documentaries, vertical social clips, printable storyboards, and timed captions.
+          </p>
+          <div class="gallery-grid">
+            <article class="card">
+              <img
+                class="card-media"
+                src="assets/social-preview.png"
+                alt="1080p widescreen documentary frame with map animation and title panel"
+                loading="lazy"
+              />
+              <div class="card-body">
+                <h3>YouTube Documentaries (10–20 min)</h3>
+                <p>Per-chapter 1080p builds joined with 0.5s crossfades, cold open hooks, chapter teasers, and YouTube chapter timestamps.</p>
+              </div>
+            </article>
+            <article class="card">
+              <img
+                class="card-media card-media-tall"
+                src="assets/vertical-demo.gif"
+                alt="Vertical 1080x1920 animation with bold word-highlighted captions for Shorts and Reels"
+                loading="lazy"
+              />
+              <div class="card-body">
+                <h3>Shorts, Reels &amp; TikTok</h3>
+                <p>Render full 1080x1920 videos via <code>--format vertical</code> or slice up to 3 vertical highlight clips via <code>shorts</code>.</p>
+              </div>
+            </article>
+            <article class="card">
+              <img
+                class="card-media"
+                src="assets/storyboard-demo.png"
+                alt="Printable PNG and PDF storyboard contact sheet showing shot IDs, timestamps, and caption lines"
+                loading="lazy"
+              />
+              <div class="card-body">
+                <h3>Storyboards (PNG + PDF)</h3>
+                <p>Generate contact sheets per chapter with key frames, shot IDs, timestamps, and aligned narration snippets before full render.</p>
+              </div>
+            </article>
+            <article class="card">
+              <img
+                class="card-media"
+                src="assets/poster.png"
+                alt="Natural Earth coastline map with animated route paths and location pins"
+                loading="lazy"
+              />
+              <div class="card-body">
+                <h3>HTML Motion Graphics</h3>
+                <p>Animated Natural Earth maps, 3–4s Ken Burns beats, parallax cutouts, paper transitions, quote cards, and <code>.srt</code> captions.</p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section id="workflow" class="section-alt">
+        <div class="container">
+          <h2 class="section-title">How ScriptReel works</h2>
+          <p class="section-sub">Click any step below to see what happens and the exact command that runs it.</p>
+          <div class="stepper-layout">
+            <div class="step-tabs" role="tablist" aria-label="Pipeline steps">
+              <button class="step-btn active" type="button" data-step="0">1. Topic &amp; Verified Script</button>
+              <button class="step-btn" type="button" data-step="1">2. Shot List (shots.json)</button>
+              <button class="step-btn" type="button" data-step="2">3. Local Voice &amp; Timing (Kokoro + Whisper)</button>
+              <button class="step-btn" type="button" data-step="3">4. Anchor &amp; Pacing Check</button>
+              <button class="step-btn" type="button" data-step="4">5. Artwork, Focus &amp; Parallax</button>
+              <button class="step-btn" type="button" data-step="5">6. Build &amp; Storyboard</button>
+              <button class="step-btn" type="button" data-step="6">7. Render 1080p, Vertical &amp; Trailer</button>
+            </div>
+            <div class="step-panel" aria-live="polite">
+              <h3 id="step-title">1. Topic &amp; Verified Script (script.md + sources.md)</h3>
+              <p id="step-body">
+                Start with a topic or research prompt. Split your narration into chapters in script.md and record every date, name, and figure in sources.md. Uncertain facts are tagged [CHECK] so they are never spoken until verified.
+              </p>
+              <code id="step-cmd" class="step-cmd">python engine/run.py init --film my-topic</code>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="quickstart">
+        <div class="container">
+          <h2 class="section-title">Quickstart in 4 commands</h2>
+          <p class="section-sub">
+            Requires Node.js 22+, Python 3.11+, FFmpeg, and Git LFS. Add your Gemini API key to <code>.env</code> whenever you are ready to generate AI artwork.
+          </p>
+          <div class="code-grid">
+            <div class="code-card">
+              <div class="code-head">
+                <span>1. Clone</span>
+                <button class="copy-btn" type="button" data-copy="cmd-clone">Copy</button>
+              </div>
+              <pre id="cmd-clone">git clone https://github.com/0xbeastano/scriptreel-ai-documentary-maker.git
+cd scriptreel-ai-documentary-maker</pre>
+            </div>
+            <div class="code-card">
+              <div class="code-head">
+                <span>2. Setup (Win / Mac / Linux)</span>
+                <button class="copy-btn" type="button" data-copy="cmd-setup">Copy</button>
+              </div>
+              <pre id="cmd-setup">.\setup.ps1
+# macOS/Linux: chmod +x setup.sh && ./setup.sh</pre>
+            </div>
+            <div class="code-card">
+              <div class="code-head">
+                <span>3. Add Gemini Key (Optional for Demo)</span>
+                <button class="copy-btn" type="button" data-copy="cmd-env">Copy</button>
+              </div>
+              <pre id="cmd-env"># Edit .env created by setup:
+GEMINI_API_KEY=your_api_key_here</pre>
+            </div>
+            <div class="code-card">
+              <div class="code-head">
+                <span>4. Run 40s Demo Video</span>
+                <button class="copy-btn" type="button" data-copy="cmd-demo">Copy</button>
+              </div>
+              <pre id="cmd-demo">.venv\Scripts\python.exe engine/run.py demo
+# macOS/Linux: .venv/bin/python engine/run.py demo</pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="guides" class="section-alt">
+        <div class="container">
+          <h2 class="section-title">Step-by-step guides</h2>
+          <p class="section-sub">Deep-dive guides covering each part of the ScriptReel pipeline.</p>
+          <div class="guides-grid">
+            <a class="guide-link" href="how-to-make-ai-documentary-videos.html">
+              <strong>How to Make AI Documentary Videos</strong>
+              <span>From topic research and source verification to multi-chapter 1080p MP4 assembly.</span>
+            </a>
+            <a class="guide-link" href="ai-youtube-shorts-and-reels-maker.html">
+              <strong>AI YouTube Shorts &amp; Reels Maker</strong>
+              <span>Native 1080x1920 vertical rendering and automatic Shorts slicing with pop captions.</span>
+            </a>
+            <a class="guide-link" href="generate-storyboard-from-script.html">
+              <strong>Generate a Storyboard from a Script</strong>
+              <span>Export PNG contact sheets and multi-page PDFs with timestamps and caption lines.</span>
+            </a>
+            <a class="guide-link" href="html-to-video-motion-graphics.html">
+              <strong>HTML-to-Video Motion Graphics</strong>
+              <span>How HyperFrames, GSAP beats, paper transitions, and Natural Earth maps stay editable.</span>
+            </a>
+            <a class="guide-link" href="free-ai-narration-kokoro-tts.html">
+              <strong>Free AI Narration with Kokoro TTS</strong>
+              <span>Generate offline voiceovers with zero per-character fees and phonetic respellings.</span>
+            </a>
+            <a class="guide-link" href="automatic-captions-for-youtube-videos.html">
+              <strong>Automatic Captions &amp; SRT Subtitles</strong>
+              <span>Align exact script spelling to Whisper timestamps for burned-in text and YouTube SRT.</span>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <section id="faq">
+        <div class="container">
+          <h2 class="section-title">Frequently asked questions</h2>
+          <div class="faq-list">
+            <details class="faq-item">
+              <summary>How do I make AI documentary videos for YouTube?</summary>
+              <p>Run <code>init --film my-topic</code>, write <code>script.md</code> and <code>shots.json</code> (or use <code>prompts/film-kit.md</code> with an AI agent), then run <code>voice</code>, <code>check</code>, <code>images --batch</code>, <code>build</code>, and <code>render</code>. ScriptReel outputs chaptered 1920x1080 MP4 files, a concatenated <code>final.mp4</code>, YouTube chapter timestamps, and a <code>captions.srt</code> file.</p>
+            </details>
+            <details class="faq-item">
+              <summary>Can it make YouTube Shorts and Instagram Reels?</summary>
+              <p>Yes, in two ways. Pass <code>--format vertical</code> to <code>build</code>, <code>draft</code>, and <code>render</code> to produce a full 1080x1920 video from any short script with bold pop captions and transitions, or run <code>shorts --film &lt;slug&gt;</code> to slice up to 3 vertical highlights out of a finished widescreen documentary.</p>
+            </details>
+            <details class="faq-item">
+              <summary>Can it generate a storyboard from a script?</summary>
+              <p>Yes. Run <code>python engine/run.py storyboard --film &lt;slug&gt;</code> to generate PNG contact sheets per chapter (<code>chNN-storyboard.png</code>) and a combined <code>storyboard.pdf</code>, each displaying key frames, shot IDs, timestamps, and aligned caption lines.</p>
+            </details>
+            <details class="faq-item">
+              <summary>Do I need video editing software?</summary>
+              <p>No. Every scene, Ken Burns motion beat, paper transition, map animation, title card, caption track, and audio crossfade is generated from HTML templates and rendered locally with HyperFrames and FFmpeg.</p>
+            </details>
+            <details class="faq-item">
+              <summary>How much does one video cost?</summary>
+              <p>Voiceover (Kokoro), word timing (Whisper), captions, maps, and rendering are completely free and run locally on your machine. You only pay Gemini API image costs if you generate artwork via <code>images</code>: roughly $0.025 per <code>flash</code> image or $0.067 per <code>pro</code> image with <code>--batch</code>.</p>
+            </details>
+            <details class="faq-item">
+              <summary>Is the narration voice free?</summary>
+              <p>Yes. ScriptReel uses the open-source Kokoro-82M model (<code>kokoro-onnx</code>) locally on your CPU with no subscription, character limit, or cloud TTS bill.</p>
+            </details>
+            <details class="faq-item">
+              <summary>Which AI agents does it work with?</summary>
+              <p><code>AGENTS.md</code> and the workflow prompts under <code>prompts/</code> are built to work cleanly with Antigravity, Claude Code, Gemini CLI, and Codex. You can also run every CLI command directly yourself without an agent.</p>
+            </details>
+            <details class="faq-item">
+              <summary>Can I use my own art style?</summary>
+              <p>Yes. Copy <code>examples/style-example/style.md</code> to <code>style/style.md</code>, rewrite the style paragraph for your look, and drop your own reference image at <code>style/style-bible.png</code>.</p>
+            </details>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="container">
+        <p>
+          ScriptReel is MIT-licensed by <strong>0xbeastano</strong> ·
+          <a href="https://github.com/0xbeastano/scriptreel-ai-documentary-maker" target="_blank" rel="noopener noreferrer">GitHub</a> ·
+          <a href="https://github.com/0xbeastano/scriptreel-ai-documentary-maker/blob/main/NOTICE" target="_blank" rel="noopener noreferrer">Credits &amp; NOTICE</a>
+        </p>
+      </div>
+    </footer>
+    <script src="app.js"></script>
+  </body>
+</html>

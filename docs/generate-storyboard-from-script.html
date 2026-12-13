@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Generate a Storyboard from a Script — ScriptReel</title>
+    <meta
+      name="description"
+      content="Create printable PNG and PDF storyboard contact sheets directly from script.md and shots.json with key frames, shot IDs, timestamps, and caption lines."
+    />
+    <link
+      rel="canonical"
+      href="https://0xbeastano.github.io/scriptreel-ai-documentary-maker/generate-storyboard-from-script.html"
+    />
+    <meta property="og:title" content="Generate a Storyboard from a Script — ScriptReel" />
+    <meta
+      property="og:description"
+      content="Review every shot's frame, timing, template, and caption line on a single PNG or PDF contact sheet before rendering 1080p video."
+    />
+    <meta
+      property="og:image"
+      content="https://0xbeastano.github.io/scriptreel-ai-documentary-maker/assets/storyboard-demo.png"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container nav-wrap">
+        <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span><span>ScriptReel</span></a>
+        <nav class="nav-links" aria-label="Guide navigation">
+          <a href="index.html#outputs">Outputs</a>
+          <a href="index.html#quickstart">Quickstart</a>
+          <a href="index.html#guides">All Guides</a>
+        </nav>
+        <a class="btn btn-primary" href="index.html#quickstart">Get Started</a>
+      </div>
+    </header>
+
+    <main class="article-wrap">
+      <div class="breadcrumb"><a href="index.html">Home</a> / Guides / Generate a Storyboard from a Script</div>
+      <h1>Generate a Storyboard from a Script Before Rendering</h1>
+      <p>
+        Rendering 10 to 20 minutes of 1080p animation frame by frame takes real CPU time. Catching a misplaced map pin, a crowded title badge, or a dull shot order <em>before</em> running a full render saves hours of iteration. ScriptReel includes a built-in <code>storyboard</code> command that turns your episode into visual PNG and PDF contact sheets in seconds. Follow the <a href="index.html#quickstart">Quickstart</a> first if you have not installed the toolchain yet.
+      </p>
+
+      <h2>What the <code>storyboard</code> Command Produces</h2>
+      <p>
+        Running a single command inspects each chapter in your film and writes two types of files under <code>videos/&lt;slug&gt;/storyboards/</code>:
+      </p>
+      <ul>
+        <li><strong>Per-chapter PNG contact sheets (<code>chNN-storyboard.png</code>):</strong> A clean parchment-and-slate grid displaying a key frame thumbnail for every shot, along with its <code>shot_id</code>, template name (<code>zoom_in</code>, <code>map</code>, <code>parallax</code>, <code>quote_card</code>), exact timestamp range, and aligned narration snippet.</li>
+        <li><strong>Combined multi-page PDF (<code>storyboard.pdf</code>):</strong> All chapter contact sheets bundled into a single printable PDF for client review, script sign-off, or studio pre-production checks.</li>
+      </ul>
+      <pre>python engine/run.py storyboard --film my-documentary
+# Or inspect a single chapter:
+python engine/run.py storyboard --film my-documentary --chapter ch01</pre>
+
+      <h2>How Key Frames Are Captured</h2>
+      <p>
+        ScriptReel chooses the fastest available source for every chapter automatically:
+      </p>
+      <ol>
+        <li>If a 1080p render (<code>renders/chNN.mp4</code>) or 720p draft (<code>renders/chNN-engine-draft.mp4</code>) already exists, FFmpeg seeks directly to ~45% into each shot and extracts crisp PNG thumbnails in roughly one second.</li>
+        <li>If you have not rendered video yet, ScriptReel uses <code>hyperframes snapshot --at ... --no-end</code> on the built HTML composition in <code>chapters/chNN/</code> (or runs <code>build</code> automatically if needed) so you can inspect the exact composited frames—including HTML title cards, map labels, and burned-in captions—without encoding a full MP4.</li>
+      </ol>
+
+      <h2>What to Check on Your Contact Sheet</h2>
+      <p>
+        Before moving to <code>render</code> (see <a href="how-to-make-ai-documentary-videos.html">How to Make AI Documentary Videos</a>), scan the contact sheet for four things:
+      </p>
+      <ul>
+        <li><strong>Visual variety:</strong> Adjacent cards should alternate between wide scenes, close framing, maps, and quote cards rather than repeating similar compositions back-to-back.</li>
+        <li><strong>Safe margins &amp; legibility:</strong> Verify map pin labels, date badges, and <a href="automatic-captions-for-youtube-videos.html">burned-in captions</a> do not collide with key subjects.</li>
+        <li><strong>Pacing:</strong> Check the timestamp ranges beneath each thumbnail. If any shot is under 5 seconds or over 18 seconds, shift the next shot's <code>anchor</code> in <code>shots.json</code>.</li>
+        <li><strong>Missing assets:</strong> Shots without generated images display a dashed placeholder card showing the exact missing filename and prompt description, making asset review effortless.</li>
+      </ul>
+
+      <h2>Customizing Grid Layout</h2>
+      <p>
+        You can tune <code>columns</code> (default <code>2</code>), <code>thumb_width</code> (<code>640</code>), <code>thumb_height</code> (<code>360</code>), and <code>export_pdf</code> inside the <code>storyboard</code> block of <code>engine/config.yaml</code>.
+      </p>
+
+      <div class="related-box">
+        <h3>Related Guides</h3>
+        <ul>
+          <li><a href="how-to-make-ai-documentary-videos.html">How to Make AI Documentary Videos</a></li>
+          <li><a href="html-to-video-motion-graphics.html">HTML-to-Video Motion Graphics</a></li>
+          <li><a href="ai-youtube-shorts-and-reels-maker.html">AI YouTube Shorts &amp; Reels Maker</a></li>
+        </ul>
+      </div>
+    </main>
+
+    <footer>
+      <div class="container">
+        <p><a href="index.html">Back to ScriptReel Home</a> · <a href="https://github.com/0xbeastano/scriptreel-ai-documentary-maker">GitHub Repository</a></p>
+      </div>
+    </footer>
+  </body>
+</html>

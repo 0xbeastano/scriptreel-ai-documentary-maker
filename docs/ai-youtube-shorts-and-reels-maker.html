@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI YouTube Shorts &amp; Reels Maker — ScriptReel</title>
+    <meta
+      name="description"
+      content="Create 1080x1920 vertical videos for YouTube Shorts, Instagram Reels, and TikTok from a script with bold pop captions, motion beats, and transitions."
+    />
+    <link
+      rel="canonical"
+      href="https://0xbeastano.github.io/scriptreel-ai-documentary-maker/ai-youtube-shorts-and-reels-maker.html"
+    />
+    <meta property="og:title" content="AI YouTube Shorts &amp; Reels Maker — ScriptReel" />
+    <meta
+      property="og:description"
+      content="Build native 1080x1920 vertical videos with --format vertical or slice vertical highlights from long-form documentaries."
+    />
+    <meta
+      property="og:image"
+      content="https://0xbeastano.github.io/scriptreel-ai-documentary-maker/assets/social-preview.png"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container nav-wrap">
+        <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span><span>ScriptReel</span></a>
+        <nav class="nav-links" aria-label="Guide navigation">
+          <a href="index.html#outputs">Outputs</a>
+          <a href="index.html#quickstart">Quickstart</a>
+          <a href="index.html#guides">All Guides</a>
+        </nav>
+        <a class="btn btn-primary" href="index.html#quickstart">Get Started</a>
+      </div>
+    </header>
+
+    <main class="article-wrap">
+      <div class="breadcrumb"><a href="index.html">Home</a> / Guides / AI YouTube Shorts &amp; Reels Maker</div>
+      <h1>AI YouTube Shorts, Instagram Reels &amp; TikTok Maker</h1>
+      <p>
+        Short-form vertical video rewards tight pacing, clean framing, and bold word-by-word captions—yet cropping a 16:9 widescreen timeline in a traditional editor often leaves tiny unreadable text or awkward off-center pans. ScriptReel gives you two dedicated workflows for <code>1080x1920</code> vertical output, both powered by the same local <a href="free-ai-narration-kokoro-tts.html">Kokoro voiceover</a> and Whisper timing engine described in the <a href="index.html#quickstart">Quickstart</a>.
+      </p>
+
+      <h2>Workflow 1: Native Vertical Videos with <code>--format vertical</code></h2>
+      <p>
+        If you are writing a dedicated 30- to 60-second Short, Reel, or TikTok, pass <code>--format vertical</code> to <code>build</code>, <code>draft</code>, and <code>render</code>. Instead of stretching or letterboxing a horizontal video, ScriptReel compiles a fresh <code>1080x1920</code> HyperFrames composition under <code>chapters/chNN-vertical/</code> so it never overwrites your landscape files.
+      </p>
+      <pre>python engine/run.py voice --film my-short
+python engine/run.py check --film my-short
+python engine/run.py build --film my-short --format vertical
+python engine/run.py draft --film my-short --format vertical
+python engine/run.py render --film my-short --format vertical</pre>
+      <p>
+        Under <code>--format vertical</code>, every engine layer adapts to portrait proportions:
+      </p>
+      <ul>
+        <li><strong>Responsive HTML templates:</strong> Title cards, quote cards, date/location badges, and fallback placeholders adjust margins and typography to fit inside <code>1080px</code> width without horizontal clipping.</li>
+        <li><strong>Vertical map framing:</strong> <code>map_math.py</code> recalculates camera scale and clamping against the 1920x1080 Natural Earth coastline SVG so pins stay centered inside the 9:16 viewport with zero blank edges.</li>
+        <li><strong>Pause-aligned 3–4s beats:</strong> Ken Burns reframing and parallax layers compute camera offsets specifically for <code>1080x1920</code>, keeping motion smooth on every beat.</li>
+        <li><strong>Bold pop captions:</strong> Words are grouped into 1–3 word uppercase cues positioned in the lower-middle safe zone and highlighted word by word as the narrator speaks.</li>
+      </ul>
+
+      <h2>Workflow 2: Repurposing Long Documentaries with <code>shorts</code></h2>
+      <p>
+        When you already rendered a 10- to 20-minute widescreen film, you do not need to rebuild scenes to promote it on Shorts or Reels. Add up to 3 time windows in the top-level <code>shorts</code> array inside <code>shots.json</code>, each with a <code>start</code>, <code>end</code>, and punchy <code>hook</code> line.
+      </p>
+      <pre>python engine/run.py shorts --film my-documentary</pre>
+      <p>
+        For each entry, ScriptReel invokes FFmpeg to extract the clip from <code>final.mp4</code>, creates a blurred 9:16 backdrop behind the sharp 16:9 frame, renders a cut-paper hook card in the top safe zone, and burns in ASS word-pop subtitles mapped from your aligned <a href="automatic-captions-for-youtube-videos.html">script-to-Whisper transcript</a>. Outputs are saved to <code>videos/&lt;slug&gt;/shorts/short-01.mp4</code> through <code>short-03.mp4</code>.
+      </p>
+
+      <h2>Customizing Vertical Style in <code>engine/config.yaml</code></h2>
+      <p>
+        Open the <code>vertical</code> section of <code>engine/config.yaml</code> to adjust resolution (<code>1080x1920</code> final, <code>720x1280</code> fast draft), <code>caption_font_size</code>, <code>caption_bottom_px</code>, and <code>words_per_cue</code> (1 to 3 words per cue). Setting <code>words_per_cue: 2</code> keeps fast-paced narration readable without blocking visual motion in the center of the screen.
+      </p>
+
+      <div class="related-box">
+        <h3>Related Guides</h3>
+        <ul>
+          <li><a href="how-to-make-ai-documentary-videos.html">How to Make AI Documentary Videos</a></li>
+          <li><a href="automatic-captions-for-youtube-videos.html">Automatic Captions &amp; SRT Subtitles</a></li>
+          <li><a href="html-to-video-motion-graphics.html">HTML-to-Video Motion Graphics</a></li>
+        </ul>
+      </div>
+    </main>
+
+    <footer>
+      <div class="container">
+        <p><a href="index.html">Back to ScriptReel Home</a> · <a href="https://github.com/0xbeastano/scriptreel-ai-documentary-maker">GitHub Repository</a></p>
+      </div>
+    </footer>
+  </body>
+</html>

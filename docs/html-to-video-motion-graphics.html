@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>HTML-to-Video Motion Graphics with HyperFrames — ScriptReel</title>
+    <meta
+      name="description"
+      content="Learn how ScriptReel turns HTML, CSS, SVG maps, and GSAP timelines into frame-accurate 1080p MP4 motion graphics using HyperFrames."
+    />
+    <link
+      rel="canonical"
+      href="https://0xbeastano.github.io/scriptreel-ai-documentary-maker/html-to-video-motion-graphics.html"
+    />
+    <meta property="og:title" content="HTML-to-Video Motion Graphics with HyperFrames — ScriptReel" />
+    <meta
+      property="og:description"
+      content="How HyperFrames, GSAP beats, Natural Earth SVG maps, parallax cutouts, and paper transitions replace manual NLE keyframing."
+    />
+    <meta
+      property="og:image"
+      content="https://0xbeastano.github.io/scriptreel-ai-documentary-maker/assets/poster.png"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container nav-wrap">
+        <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span><span>ScriptReel</span></a>
+        <nav class="nav-links" aria-label="Guide navigation">
+          <a href="index.html#outputs">Outputs</a>
+          <a href="index.html#quickstart">Quickstart</a>
+          <a href="index.html#guides">All Guides</a>
+        </nav>
+        <a class="btn btn-primary" href="index.html#quickstart">Get Started</a>
+      </div>
+    </header>
+
+    <main class="article-wrap">
+      <div class="breadcrumb"><a href="index.html">Home</a> / Guides / HTML-to-Video Motion Graphics</div>
+      <h1>HTML-to-Video Motion Graphics with HyperFrames</h1>
+      <p>
+        Most AI video scripts glue static images together with generic FFmpeg zoompan filters. Those filters struggle with crisp typography, responsive layouts, SVG route animations, and reproducible easing. ScriptReel takes a web-native approach instead: every shot compiles into a self-contained HTML composition powered by GSAP and rendered frame by frame via <strong>HyperFrames</strong>. Once you complete the <a href="index.html#quickstart">Quickstart</a>, you get deterministic motion graphics you can inspect or tweak in any browser.
+      </p>
+
+      <h2>Why HTML + GSAP Beats Raw FFmpeg Filters</h2>
+      <p>
+        During <code>python engine/run.py build --film &lt;slug&gt;</code>, ScriptReel renders Jinja2 templates from <code>engine/templates/</code> into a chapter project under <code>videos/&lt;slug&gt;/chapters/chNN/</code>. Every scene registers a paused GSAP timeline (<code>window.__timelines[id] = tl</code>) and declares explicit <code>data-start</code> and <code>data-duration</code> attributes. HyperFrames seeks that timeline in headless Chrome at an exact 30 frames per second, meaning zero dropped frames, crisp vector typography, and identical output across Windows, macOS, and Linux.
+      </p>
+
+      <h2>Pause-Aligned 3–4 Second Camera Beats</h2>
+      <p>
+        Holding a single slow zoom for 15 seconds feels static. ScriptReel's <code>beats.py</code> module checks your <a href="automatic-captions-for-youtube-videos.html">Whisper word timestamps</a> inside each shot, detects natural pauses between spoken words, and splits long shots into 3- to 4-second beats. Each beat picks a non-repeating camera move (<code>wide</code>, <code>push_in</code>, <code>pan_left</code>, <code>pan_right</code>, <code>zoom_out</code>, or <code>parallax</code>) aimed toward focal coordinates detected by <code>focus</code>.
+      </p>
+      <p>
+        For <code>parallax</code> shots, running <code>cutout</code> separates the foreground subject into <code>images/cutouts/&lt;shot-id&gt;-fg.png</code> so foreground and background planes move at different speeds separated by a soft drifting mist layer.
+      </p>
+
+      <h2>Animated Maps from Real Geographic Coordinates</h2>
+      <p>
+        Instead of hallucinating geography with an image generator, ScriptReel projects real latitude and longitude pins onto a public-domain Natural Earth coastline SVG (<code>library/maps/map-north-sea-europe.svg</code>). Inside <code>shots.json</code>, you supply a region preset or pin coordinates plus <code>routes</code>:
+      </p>
+      <ul>
+        <li><code>map_math.py</code> converts lat/lon pairs to Mercator SVG coordinates and computes a clamped camera pan or zoom that never exposes blank borders.</li>
+        <li>Routes draw smoothly along quadratic Bezier curves using animated SVG stroke masks.</li>
+        <li>HTML location badges automatically choose non-overlapping corners around pins and stay clear of burned-in captions.</li>
+      </ul>
+
+      <h2>Paper Transitions, Ambient Layers &amp; Title Cards</h2>
+      <p>
+        Between distinct images, <code>_ambient_and_transitions.html</code> inserts 0.5-second <code>paper_slide</code>, <code>torn_reveal</code>, or <code>layer_wipe</code> transitions alongside subtle ambient <code>mist</code>, <code>dust</code>, <code>shimmer</code>, or <code>flicker</code> overlays. Dedicated templates handle Chapter 1 cold opens, chapter title cards, and historical quote cards—while keeping copy editable in HTML.
+      </p>
+
+      <div class="related-box">
+        <h3>Related Guides</h3>
+        <ul>
+          <li><a href="how-to-make-ai-documentary-videos.html">How to Make AI Documentary Videos</a></li>
+          <li><a href="generate-storyboard-from-script.html">Generate a Storyboard from a Script</a></li>
+          <li><a href="ai-youtube-shorts-and-reels-maker.html">AI YouTube Shorts &amp; Reels Maker</a></li>
+        </ul>
+      </div>
+    </main>
+
+    <footer>
+      <div class="container">
+        <p><a href="index.html">Back to ScriptReel Home</a> · <a href="https://github.com/0xbeastano/scriptreel-ai-documentary-maker">GitHub Repository</a></p>
+      </div>
+    </footer>
+  </body>
+</html>
