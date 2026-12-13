@@ -1,0 +1,24 @@
+name: Made with ScriptReel
+description: Share a documentary, Short, or Reel you built with ScriptReel
+title: "[Showcase]: "
+labels: ["showcase"]
+body:
+  - type: input
+    id: title-topic
+    attributes:
+      label: Video Title / Topic
+      placeholder: "The Bronze Age Tin Routes"
+    validations:
+      required: true
+  - type: input
+    id: link
+    attributes:
+      label: Link to Video (YouTube, Shorts, Reels, etc.)
+      placeholder: "https://youtube.com/..."
+    validations:
+      required: true
+  - type: textarea
+    id: workflow-notes
+    attributes:
+      label: How you built it
+      description: Share your art style, chapter count, format (1080p or vertical), and tips for other creators.

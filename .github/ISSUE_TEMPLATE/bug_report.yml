@@ -1,0 +1,35 @@
+name: Bug Report
+description: Report a bug or reproducible error in ScriptReel
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Describe the error or unexpected behavior clearly.
+    validations:
+      required: true
+  - type: textarea
+    id: command
+    attributes:
+      label: Command run
+      description: Paste the exact command you ran (e.g., `python engine/run.py build --film demo-film`).
+    validations:
+      required: true
+  - type: textarea
+    id: doctor-output
+    attributes:
+      label: Output of `python engine/run.py doctor`
+      description: Please paste the output of `doctor` (never include your `.env` or API keys).
+      render: text
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating System
+      options:
+        - Windows
+        - macOS
+        - Linux
+    validations:
+      required: true

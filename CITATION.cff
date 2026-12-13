@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use ScriptReel in research, tutorials, or open-source media projects, please cite it using this metadata."
+title: "ScriptReel: Open-Source AI Documentary & Shorts Maker"
+type: software
+authors:
+  - alias: "0xbeastano"
+repository-code: "https://github.com/0xbeastano/scriptreel-ai-documentary-maker"
+url: "https://0xbeastano.github.io/scriptreel-ai-documentary-maker/"
+license: MIT
+version: 1.0.0
+date-released: 2026-12-13
+keywords:
+  - ai-video
+  - documentary
+  - hyperframes
+  - kokoro-tts
+  - whisper
+  - storyboard
+  - youtube-shorts

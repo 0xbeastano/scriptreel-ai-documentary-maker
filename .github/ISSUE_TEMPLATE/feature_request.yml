@@ -1,0 +1,19 @@
+name: Feature Request
+description: Suggest a new template, command, or integration for ScriptReel
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem does this solve?
+      description: Describe the use case or workflow friction.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: How should the CLI flag, config.yaml option, or template behave?
+    validations:
+      required: true
